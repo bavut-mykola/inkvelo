@@ -29,3 +29,8 @@ select {
   outline: 2px solid var(--color-purple);
   outline-offset: 3px;
 }
+
+::selection {
+  background-color: #d7bbe1;
+  color: var(--color-text-primary);
+}

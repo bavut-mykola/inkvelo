@@ -3,7 +3,7 @@ import graphicDesign from "./assets/graphic_figma.jpg";
 import brandIdentity from "./assets/brand_figma.jpg";
 import illustration from "./assets/illustration_figma.jpg";
 
-import "./showcasesHome.scss";
+import styles from "./showcasesHome.module.scss";
 
 function ShowcaseHome() {
   const showcases = [
@@ -12,17 +12,18 @@ function ShowcaseHome() {
     { id: 3, text: "Brand identity", image: brandIdentity },
     { id: 4, text: "Illustrations", image: illustration },
   ];
+
   return (
-    <section className="showcase">
-      <div className="showcase-titile-box">
+    <section className={styles.showcase}>
+      <div className={styles.showcaseTitleBox}>
         <h2>Create what you imagine.</h2>
         <p>From a simple idea to something extraordinary</p>
       </div>
 
-      <div className="showcases-box">
+      <div className={styles.showcasesBox}>
         {showcases.map((s) => (
-          <div className="showcase-box" key={s.id}>
-            <div className="image-box">
+          <div className={styles.showcaseBox} key={s.id}>
+            <div className={styles.imageBox}>
               <img src={s.image} alt={s.text} />
             </div>
             <p>{s.text}</p>

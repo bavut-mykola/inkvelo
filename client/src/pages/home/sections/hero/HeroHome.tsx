@@ -1,9 +1,9 @@
-import "./heroHome.scss";
+import styles from "./heroHome.module.scss";
 
 function HeroHome() {
   return (
-    <section className="hero-section">
-      <div className="hero-title-box">
+    <section className={styles.heroSection}>
+      <div className={styles.heroTitleBox}>
         <h1>Give your ideas a shape.</h1>
         <p>
           Design, experiment and create in a workspace built for your
@@ -11,40 +11,43 @@ function HeroHome() {
         </p>
       </div>
 
-      <div className="hero-button-box">
+      <div className={styles.heroButtonBox}>
         <button>start creating</button>
       </div>
 
-      <div className="cards-main-box">
-        <div className="card-box">
+      <div className={styles.cardsMainBox}>
+        <div className={styles.cardBox}>
           <h3>Typography</h3>
           <h1>Aa</h1>
         </div>
-        <div className="card-box">
+
+        <div className={styles.cardBox}>
           <h3>Your canvas</h3>
 
-          <div className="selection-box">
-            <span className="handle top-left"></span>
-            <span className="handle top-right"></span>
-            <span className="handle bottpm-left"></span>
-            <span className="handle bottom-right"></span>
+          <div className={styles.selectionBox}>
+            <span className={`${styles.handle} ${styles.topLeft}`}></span>
+            <span className={`${styles.handle} ${styles.topRight}`}></span>
+            <span className={`${styles.handle} ${styles.bottomLeft}`}></span>
+            <span className={`${styles.handle} ${styles.bottomRight}`}></span>
 
-            <div className="rentacle"></div>
-            <div className="circle"></div>
+            <div className={styles.rectangle}></div>
+            <div className={styles.circle}></div>
           </div>
         </div>
-        <div className="card-box">
+
+        <div className={styles.cardBox}>
           <h3>Colours</h3>
 
-          <div className="colors-blocks">
-            <div className="color-block"></div>
-            <div className="color-block"></div>
-            <div className="color-block"></div>
-            <div className="color-block"></div>
+          <div className={styles.colorsBlocks}>
+            <div className={styles.colorBlock}></div>
+            <div className={styles.colorBlock}></div>
+            <div className={styles.colorBlock}></div>
+            <div className={styles.colorBlock}></div>
           </div>
         </div>
       </div>
     </section>
   );
 }
+
 export default HeroHome;

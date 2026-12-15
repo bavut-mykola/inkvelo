@@ -1,15 +1,15 @@
-.hero-section,
-.hero-title-box {
+.heroSection,
+.heroTitleBox {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.hero-section {
+.heroSection {
   margin-top: 60px;
 }
 
-.hero-title-box {
+.heroTitleBox {
   h1 {
     font-size: var(--font-size-54);
     font-weight: var(--font-weight-regulars);
@@ -28,7 +28,7 @@
   gap: 10px;
 }
 
-.hero-button-box {
+.heroButtonBox {
   button {
     border: none;
     border-radius: 999px;
@@ -59,7 +59,7 @@
   margin-top: 60px;
 }
 
-.cards-main-box {
+.cardsMainBox {
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -68,7 +68,7 @@
   margin-top: 75px;
 }
 
-.card-box {
+.cardBox {
   width: 320px;
   height: 240px;
 
@@ -116,7 +116,7 @@
       left: 64px;
     }
 
-    .rentacle {
+    .rectangle {
       width: 120px;
       height: 120px;
 
@@ -157,7 +157,7 @@
     margin-left: -60px;
   }
 
-  .selection-box {
+  .selectionBox {
     width: 205px;
     height: 205px;
 
@@ -175,26 +175,29 @@
       width: 14px;
       height: 14px;
 
-      &.top-left {
+      &.topLeft {
         top: -5px;
         left: -5px;
       }
-      &.top-right {
+
+      &.topRight {
         top: -5px;
         right: -5px;
       }
-      &.bottpm-left {
+
+      &.bottomLeft {
         bottom: -5px;
         left: -5px;
       }
-      &.bottom-right {
+
+      &.bottomRight {
         bottom: -5px;
         right: -5px;
       }
     }
   }
 
-  .colors-blocks {
+  .colorsBlocks {
     display: flex;
 
     gap: 14px;
@@ -203,7 +206,7 @@
     top: 104px;
     left: 44px;
 
-    .color-block {
+    .colorBlock {
       width: 50px;
       height: 90px;
       border-radius: 18px;
@@ -211,12 +214,15 @@
       &:nth-child(1) {
         background: var(--color-purple);
       }
+
       &:nth-child(2) {
         background: var(--color-pink);
       }
+
       &:nth-child(3) {
         background: var(--color-yellow);
       }
+
       &:nth-child(4) {
         background: var(--color-blue);
       }
