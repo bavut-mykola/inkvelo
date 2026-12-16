@@ -1,0 +1,117 @@
+.footer {
+  width: 95%;
+  margin: 0 auto 32px;
+  padding: 48px;
+  box-sizing: border-box;
+
+  background: var(--gradient-footer);
+  border: var(--border-width) solid var(--glass-footer-border);
+  border-radius: var(--radius-35);
+  box-shadow: var(--shadow-footer);
+  backdrop-filter: blur(var(--glass-blur));
+
+  font-family: var(--font-family);
+}
+
+.footerContent {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  gap: 48px;
+}
+
+.footerBrand {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  p {
+    max-width: 200px;
+    margin: 0;
+
+    font-size: var(--font-size-22);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-normal);
+  }
+}
+
+.footerLogo {
+  font-size: var(--font-size-42);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.footerNavigation {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+}
+
+.footerColumn {
+  h3 {
+    margin: 12px 0 40px;
+
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  a {
+    font-size: var(--font-size-22);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+}
+
+.footerBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 128px;
+  padding-top: 40px;
+  padding-bottom: 16px;
+
+  border-top: var(--border-width) solid var(--color-divider);
+
+  p,
+  a {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.footerLegal {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+
+  a {
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+}

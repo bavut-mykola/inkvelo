@@ -118,4 +118,15 @@
   --color-button-text: #17151d;
 
   --gradient-card: linear-gradient(93.57deg, #231f2d 0%, #302a3a 100%);
+
+  --gradient-footer: linear-gradient(
+    90deg,
+    rgba(35, 31, 45, 0.85) 0%,
+    rgba(48, 42, 58, 0.65) 100%
+  );
+
+  --glass-footer-border: rgba(255, 255, 255, 0.08);
+
+  --shadow-footer:
+    0 12px 40px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.05);
 }

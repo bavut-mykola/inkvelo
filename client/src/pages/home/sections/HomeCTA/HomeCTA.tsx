@@ -1,5 +1,7 @@
 import styles from "./homeCTA.module.scss";
 
+import { animateButton } from "../../../../utils/buttonAnimation";
+
 function homeCTA() {
   return (
     <section className={styles.ctaSection}>
@@ -7,7 +9,12 @@ function homeCTA() {
         <p className={styles.topText}>MAKE SOMETHING YOURS</p>
         <h2 className={styles.title}>It all starts with a blank canvas.</h2>
         <p className={styles.bottomText}>Your next idea is waiting.</p>
-        <button className={styles.ctaBtn}>Start creating</button>
+        <button
+          onClick={(e) => animateButton(e, styles.active)}
+          className={styles.ctaBtn}
+        >
+          Start creating
+        </button>
       </div>
     </section>
   );

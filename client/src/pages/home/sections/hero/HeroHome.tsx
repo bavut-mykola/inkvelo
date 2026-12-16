@@ -1,5 +1,7 @@
 import styles from "./heroHome.module.scss";
 
+import { animateButton } from "../../../../utils/buttonAnimation";
+
 function HeroHome() {
   return (
     <section className={styles.heroSection}>
@@ -12,7 +14,9 @@ function HeroHome() {
       </div>
 
       <div className={styles.heroButtonBox}>
-        <button>start creating</button>
+        <button onClick={(e) => animateButton(e, styles.active)}>
+          start creating
+        </button>
       </div>
 
       <div className={styles.cardsMainBox}>

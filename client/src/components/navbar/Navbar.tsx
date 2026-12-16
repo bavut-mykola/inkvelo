@@ -1,27 +1,39 @@
-import "./Navbar.scss";
+import styles from "./Navbar.module.scss";
+
+import { animateButton } from "../../utils/buttonAnimation";
 
 function Navbar() {
   return (
-    <header className="header">
-      <div className="link-box">
+    <header className={styles.header}>
+      <div className={styles.linkBox}>
         <h2>inkvelo.</h2>
       </div>
 
-      <nav className="nav-links">
-        <a href="" className="nav-link">
+      <nav className={styles.navLinks}>
+        <a href="" className={styles.navLink}>
           features
         </a>
-        <a href="" className="nav-link">
+        <a href="" className={styles.navLink}>
           showcase
         </a>
-        <a href="" className="nav-link">
+        <a href="" className={styles.navLink}>
           resources
         </a>
       </nav>
 
-      <div className="nav-buttons-block">
-        <button className="log-in-btn">log in</button>
-        <button className="start-btn">get started</button>
+      <div className={styles.navButtonsBlock}>
+        <button
+          onClick={(e) => animateButton(e, styles.active)}
+          className={styles.logInBtn}
+        >
+          log in
+        </button>
+        <button
+          onClick={(e) => animateButton(e, styles.active)}
+          className={styles.startBtn}
+        >
+          get started
+        </button>
       </div>
     </header>
   );
