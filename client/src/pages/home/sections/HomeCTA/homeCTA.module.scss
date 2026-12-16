@@ -1,0 +1,56 @@
+.ctaSection {
+  margin-top: 180px;
+  padding-bottom: 80px;
+}
+
+.ctaContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .topText {
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+
+  .title {
+    margin-top: 50px;
+    font-size: 44px;
+  }
+
+  .bottomText {
+    margin-top: 70px;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  .ctaBtn {
+    padding: 36px 72px;
+    margin-top: 140px;
+
+    background: var(--color-button-background);
+    border: none;
+    border-radius: 100px;
+
+    box-shadow:
+      var(--shadow-button),
+      inset 0px 2px 8px rgba(255, 255, 255, 0.25);
+
+    color: var(--color-surface);
+    font-size: 20px;
+
+    transition: 0.3s ease;
+
+    &:hover {
+      box-shadow: var(
+        --hover-shadow-button,
+        inset 0px 4px 6px rgba(255, 255, 255, 0.25)
+      );
+
+      transform: translateY(-2px);
+    }
+  }
+}
