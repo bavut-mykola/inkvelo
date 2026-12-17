@@ -1,15 +1,15 @@
 import type { MouseEvent } from "react";
 
 export function animateButton(
-  e: React.MouseEvent<HTMLButtonElement>,
+  e: MouseEvent<HTMLElement>,
   activeClass: string,
 ) {
-  const button = e.currentTarget;
+  const element = e.currentTarget;
 
-  button.classList.add(activeClass);
+  element.classList.add(activeClass);
 
   setTimeout(() => {
-    button.classList.remove(activeClass);
+    element.classList.remove(activeClass);
   }, 150);
 }
 

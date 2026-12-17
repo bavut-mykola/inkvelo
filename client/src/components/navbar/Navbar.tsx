@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import styles from "./Navbar.module.scss";
 
 import { animateButton } from "../../utils/buttonAnimation";
@@ -22,12 +24,13 @@ function Navbar() {
       </nav>
 
       <div className={styles.navButtonsBlock}>
-        <button
+        <Link
+          to={"/auth"}
           onClick={(e) => animateButton(e, styles.active)}
           className={styles.logInBtn}
         >
           log in
-        </button>
+        </Link>
         <button
           onClick={(e) => animateButton(e, styles.active)}
           className={styles.startBtn}
