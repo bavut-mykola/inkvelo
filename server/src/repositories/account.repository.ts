@@ -31,3 +31,21 @@ export async function createAccount(email: string, passwordHash: string) {
 
   return accountResult.rows[0];
 }
+
+export async function findAccountById(accountId: string) {
+  const accountResult = await pool.query(
+    `
+        SELECT id, email, name, role, created_at
+        FROM accounts
+        WHERE id = $1
+      `,
+    [accountId],
+  );
+
+  // checking if account was found
+  if (accountResult.rows.length === 0) {
+    return null;
+  }
+
+  return accountResult.rows[0];
+}

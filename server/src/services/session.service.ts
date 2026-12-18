@@ -1,5 +1,7 @@
 import { generateToken, hashToken } from "../utils/token.js";
 import { createSession } from "../repositories/session.repository.js";
+import { findSessionByTokenHash } from "../repositories/session.repository.js";
+import { AppError } from "../utils/AppError.js";
 
 export async function startSession(
   accountId: string,
@@ -17,4 +19,22 @@ export async function startSession(
     token,
     expiresAt,
   };
+}
+
+export async function validateSession(token: string) {
+  const tokenHash = hashToken(token);
+
+  // find session by tokenHash
+  const foundSession = await findSessionByTokenHash(tokenHash);
+
+  if (!foundSession) {
+    throw new AppError("Invalid or expired session", 401);
+  }
+
+  // checking expiration date
+  if (foundSession.expires_at <= new Date()) {
+    throw new AppError("Invalid or expired session", 401);
+  }
+
+  return foundSession.account_id;
 }

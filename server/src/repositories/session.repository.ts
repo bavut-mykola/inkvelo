@@ -17,3 +17,19 @@ export async function createSession(
 
   return sessionResult.rows[0].id;
 }
+
+export async function findSessionByTokenHash(tokenHash: string) {
+  const sessionResult = await pool.query(
+    `
+      SELECT * FROM sessions
+      WHERE token_hash = $1
+    `,
+    [tokenHash],
+  );
+
+  if (sessionResult.rows.length === 0) {
+    return null;
+  }
+
+  return sessionResult.rows[0];
+}
