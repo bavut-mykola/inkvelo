@@ -9,7 +9,14 @@ export async function register(req: Request, res: Response) {
 
   // checking if data is correct
   if (!result.success) {
-    return res.status(400).json(result.error.issues);
+    // simplifying validation errors into a simpler format for frontend
+    const errors = result.error.issues.map((issue) => {
+      return {
+        field: issue.path[0],
+        message: issue.message,
+      };
+    });
+    return res.status(400).json(errors);
   }
 
   const { email, password } = result.data;
