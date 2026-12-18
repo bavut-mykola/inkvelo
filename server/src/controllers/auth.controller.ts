@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
 
-import { registerAccount } from "../services/auth.service.js";
+import { loginAccount, registerAccount } from "../services/auth.service.js";
 import { registerSchema } from "../schemas/auth.schema.js";
+import { loginSchema } from "../schemas/auth.schema.js";
 import { startSession } from "../services/session.service.js";
 
 export async function register(req: Request, res: Response) {
@@ -24,6 +25,7 @@ export async function register(req: Request, res: Response) {
   // creating account
   const account = await registerAccount(email, password);
 
+  // starting session
   const session = await startSession(account.id, req.get("User-Agent") ?? null);
 
   res.cookie("session_token", session.token, {
@@ -35,4 +37,37 @@ export async function register(req: Request, res: Response) {
   });
 
   return res.status(201).json(account);
+}
+
+export async function login(req: Request, res: Response) {
+  const result = loginSchema.safeParse(req.body);
+
+  if (!result.success) {
+    // simplifying validation errors into a simpler format for frontend
+    const errors = result.error.issues.map((issue) => {
+      return {
+        field: issue.path[0],
+        message: issue.message,
+      };
+    });
+    return res.status(400).json(errors);
+  }
+
+  const { email, password } = result.data;
+
+  // logging in to the account
+  const account = await loginAccount(email, password);
+
+  // starting session
+  const session = await startSession(account.id, req.get("User-Agent") ?? null);
+
+  res.cookie("session_token", session.token, {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    expires: session.expiresAt,
+    path: "/",
+  });
+
+  return res.status(200).json(account);
 }
