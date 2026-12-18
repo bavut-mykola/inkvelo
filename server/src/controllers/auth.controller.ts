@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 
 import { registerAccount } from "../services/auth.service.js";
-
 import { registerSchema } from "../schemas/auth.schema.js";
+import { startSession } from "../services/session.service.js";
 
 export async function register(req: Request, res: Response) {
   const result = registerSchema.safeParse(req.body);
@@ -23,6 +23,16 @@ export async function register(req: Request, res: Response) {
 
   // creating account
   const account = await registerAccount(email, password);
+
+  const session = await startSession(account.id, req.get("User-Agent") ?? null);
+
+  res.cookie("session_token", session.token, {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    expires: session.expiresAt,
+    path: "/",
+  });
 
   return res.status(201).json(account);
 }
