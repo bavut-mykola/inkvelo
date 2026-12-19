@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { loginAccount, registerAccount } from "../services/auth.service.js";
 import { registerSchema } from "../schemas/auth.schema.js";
 import { loginSchema } from "../schemas/auth.schema.js";
-import { startSession } from "../services/session.service.js";
+import { startSession, removeSession } from "../services/session.service.js";
 import { AppError } from "../utils/AppError.js";
 import { findAccountById } from "../repositories/account.repository.js";
 
@@ -90,4 +90,23 @@ export async function getMe(req: Request, res: Response) {
   }
 
   return res.status(200).json(account);
+}
+
+export async function doLogOut(req: Request, res: Response) {
+  // getting token from cookie
+  const sessionToken = req.cookies.session_token;
+
+  if (sessionToken && typeof sessionToken === "string") {
+    await removeSession(sessionToken);
+  }
+
+  // clearing cookie
+  res.clearCookie("session_token", {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    path: "/",
+  });
+
+  return res.status(204).end();
 }

@@ -1,4 +1,5 @@
 import { pool } from "../config/db.js";
+import { AppError } from "../utils/AppError.js";
 
 export async function createSession(
   accountId: string,
@@ -32,4 +33,15 @@ export async function findSessionByTokenHash(tokenHash: string) {
   }
 
   return sessionResult.rows[0];
+}
+
+export async function deleteSession(tokenHash: string) {
+  // removing session
+  await pool.query(
+    `
+      DELETE FROM sessions
+      WHERE token_hash = $1
+    `,
+    [tokenHash],
+  );
 }

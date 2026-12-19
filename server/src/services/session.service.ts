@@ -1,6 +1,7 @@
 import { generateToken, hashToken } from "../utils/token.js";
 import { createSession } from "../repositories/session.repository.js";
 import { findSessionByTokenHash } from "../repositories/session.repository.js";
+import { deleteSession } from "../repositories/session.repository.js";
 import { AppError } from "../utils/AppError.js";
 
 export async function startSession(
@@ -37,4 +38,10 @@ export async function validateSession(token: string) {
   }
 
   return foundSession.account_id;
+}
+
+export async function removeSession(token: string) {
+  const tokenHash = hashToken(token);
+
+  await deleteSession(tokenHash);
 }
