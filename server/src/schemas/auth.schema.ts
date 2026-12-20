@@ -30,3 +30,7 @@ export const newPasswordSchema = z.object({
 export const googleTokenSchema = z.object({
   token: z.string().min(1),
 });
+
+export const userNameSchemas = z.object({
+  name: z.string().trim().min(1).max(50).nullable(),
+});
