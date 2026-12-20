@@ -1,11 +1,20 @@
 import type { Request, Response } from "express";
 
+import {
+  registerSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  newPasswordSchema,
+} from "../schemas/auth.schema.js";
+
 import { loginAccount, registerAccount } from "../services/auth.service.js";
-import { registerSchema } from "../schemas/auth.schema.js";
-import { loginSchema } from "../schemas/auth.schema.js";
 import { startSession, removeSession } from "../services/session.service.js";
 import { AppError } from "../utils/AppError.js";
 import { findAccountById } from "../repositories/account.repository.js";
+import {
+  requestPasswordReset,
+  resetPassword,
+} from "../services/passwordReset.service.js";
 
 export async function register(req: Request, res: Response) {
   const result = registerSchema.safeParse(req.body);
@@ -107,6 +116,39 @@ export async function doLogOut(req: Request, res: Response) {
     sameSite: "lax",
     path: "/",
   });
+
+  return res.status(204).end();
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  // getting email and validating it
+  const emailresult = forgotPasswordSchema.safeParse(req.body);
+
+  if (!emailresult.success) {
+    return res.status(400).json({ message: "Invalid email address" });
+  }
+
+  // requesting password reset
+  await requestPasswordReset(emailresult.data.email);
+
+  return res.status(200).json({
+    message:
+      "If an account with this email exists, a password reset link will be sent.",
+  });
+}
+
+export async function handleResetPassword(req: Request, res: Response) {
+  const dataResult = newPasswordSchema.safeParse(req.body);
+
+  if (!dataResult.success) {
+    return res.status(400).json({ message: "Invalid data" });
+  }
+
+  // getting validated data from request
+  const token = dataResult.data.token;
+  const password = dataResult.data.password;
+
+  await resetPassword(token, password);
 
   return res.status(204).end();
 }

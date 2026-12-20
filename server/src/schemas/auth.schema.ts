@@ -1,22 +1,28 @@
 import z from "zod";
 
+const passwordSchema = z
+  .string()
+  .min(8)
+  //limiting password length
+  .refine((password) => {
+    return Buffer.byteLength(password) <= 72;
+  }, "Password must not exceed 72 bytes");
+
 export const registerSchema = z.object({
   email: z.email(),
-  password: z
-    .string()
-    .min(8)
-    //limiting password length
-    .refine((password) => {
-      return Buffer.byteLength(password) <= 72;
-    }, "Password must not exceed 72 bytes"),
+  password: passwordSchema,
 });
 
 export const loginSchema = z.object({
   email: z.email(),
-  password: z
-    .string()
-    .min(1)
-    .refine((password) => {
-      return Buffer.byteLength(password) <= 72;
-    }, "Password must not exceed 72 bytes"),
+  password: passwordSchema,
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.email(),
+});
+
+export const newPasswordSchema = z.object({
+  token: z.string().min(1),
+  password: passwordSchema,
 });
