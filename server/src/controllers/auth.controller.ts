@@ -11,7 +11,10 @@ import {
 import { loginAccount, registerAccount } from "../services/auth.service.js";
 import { startSession, removeSession } from "../services/session.service.js";
 import { AppError } from "../utils/AppError.js";
-import { findAccountById } from "../repositories/account.repository.js";
+import {
+  createAccount,
+  findAccountById,
+} from "../repositories/account.repository.js";
 import {
   requestPasswordReset,
   resetPassword,
@@ -19,6 +22,7 @@ import {
 import {
   loginWithGoogle,
   linkGoogleAccount,
+  registerWithGoogle,
 } from "../services/googleAuth.service.js";
 
 async function createSession(accountId: string, req: Request, res: Response) {
@@ -186,4 +190,19 @@ export async function handleLinkGoogleAccount(req: Request, res: Response) {
   await linkGoogleAccount(accountId, dataResult.data.token);
 
   return res.status(204).end();
+}
+
+export async function signUpWithGoogle(req: Request, res: Response) {
+  // getting and validating google token
+  const dataResult = googleTokenSchema.safeParse(req.body);
+
+  if (!dataResult.success) {
+    return res.status(400).json({ message: "invalid google data" });
+  }
+
+  const account = await registerWithGoogle(dataResult.data.token);
+
+  await createSession(account.id, req, res);
+
+  return res.status(201).json(account);
 }

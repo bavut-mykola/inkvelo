@@ -9,6 +9,7 @@ import {
   handleResetPassword,
   handleLoginWithGoogle,
   handleLinkGoogleAccount,
+  signUpWithGoogle,
 } from "../controllers/auth.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 
@@ -19,7 +20,8 @@ router.post("/login", login);
 router.post("/logout", doLogOut);
 router.post("/forgot-password", forgotPassword);
 router.post("/change-password", handleResetPassword);
-router.post("/google", handleLoginWithGoogle);
+router.post("/login-google", handleLoginWithGoogle);
 router.post("/google/link", requireAuth, handleLinkGoogleAccount);
+router.post("/register-google", signUpWithGoogle);
 
 router.get("/me", requireAuth, getMe);

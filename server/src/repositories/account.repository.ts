@@ -18,15 +18,19 @@ export async function findAccountByEmail(email: string) {
   return accountResult.rows[0];
 }
 
-export async function createAccount(email: string, passwordHash: string) {
+export async function createAccount(
+  email: string,
+  passwordHash: string | null,
+  googleId: string | null,
+) {
   // creating an account
   const accountResult = await pool.query(
     `
-        INSERT INTO accounts (email, password_hash)
-        VALUES ($1, $2)
+        INSERT INTO accounts (email, password_hash, google_id)
+        VALUES ($1, $2, $3)
         RETURNING id, email, created_at
     `,
-    [email, passwordHash],
+    [email, passwordHash, googleId],
   );
 
   return accountResult.rows[0];

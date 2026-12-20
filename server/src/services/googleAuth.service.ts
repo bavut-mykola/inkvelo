@@ -1,6 +1,9 @@
 import { OAuth2Client } from "google-auth-library";
+import { DatabaseError } from "pg";
 import { AppError } from "../utils/AppError.js";
 import {
+  createAccount,
+  findAccountByEmail,
   findAccountByGoogleId,
   saveGoogleId,
 } from "../repositories/account.repository.js";
@@ -62,4 +65,40 @@ export async function linkGoogleAccount(accountId: string, token: string) {
   const result = await verifyGoogleToken(token);
 
   await saveGoogleId(accountId, result.googleId);
+}
+
+export async function registerWithGoogle(token: string) {
+  const googleUser = await verifyGoogleToken(token);
+
+  // finding linked account by google_id
+  const account = await findAccountByGoogleId(googleUser.googleId);
+
+  const userEmail = await findAccountByEmail(googleUser.email);
+
+  if (account !== null || userEmail) {
+    throw new AppError("account with this email already exists", 409);
+  }
+
+  try {
+    // creating account
+    const createdAccount = await createAccount(
+      googleUser.email,
+      null,
+      googleUser.googleId,
+    );
+
+    return createdAccount;
+  } catch (error) {
+    // handling duplicate email or google_id registration error
+    if (
+      error instanceof DatabaseError &&
+      error.code === "23505" &&
+      (error.constraint === "accounts_email_key" ||
+        error.constraint === "accounts_google_id_key")
+    ) {
+      throw new AppError("Email or google_id are already in use", 409);
+    }
+
+    throw error;
+  }
 }

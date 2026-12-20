@@ -21,7 +21,7 @@ export async function registerAccount(email: string, password: string) {
 
   try {
     // creating account
-    const createdAccount = await createAccount(email, passwordHash);
+    const createdAccount = await createAccount(email, passwordHash, null);
 
     return createdAccount;
   } catch (error) {
@@ -41,7 +41,7 @@ export async function registerAccount(email: string, password: string) {
 export async function loginAccount(email: string, password: string) {
   const foundAccount = await findAccountByEmail(email);
 
-  if (foundAccount === null) {
+  if (foundAccount === null || !foundAccount.password_hash) {
     throw new AppError("Invalid email or password", 401);
   }
 
