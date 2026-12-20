@@ -5,6 +5,7 @@ import {
   loginSchema,
   forgotPasswordSchema,
   newPasswordSchema,
+  googleTokenSchema,
 } from "../schemas/auth.schema.js";
 
 import { loginAccount, registerAccount } from "../services/auth.service.js";
@@ -15,6 +16,23 @@ import {
   requestPasswordReset,
   resetPassword,
 } from "../services/passwordReset.service.js";
+import {
+  loginWithGoogle,
+  linkGoogleAccount,
+} from "../services/googleAuth.service.js";
+
+async function createSession(accountId: string, req: Request, res: Response) {
+  // starting session
+  const session = await startSession(accountId, req.get("User-Agent") ?? null);
+
+  res.cookie("session_token", session.token, {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    expires: session.expiresAt,
+    path: "/",
+  });
+}
 
 export async function register(req: Request, res: Response) {
   const result = registerSchema.safeParse(req.body);
@@ -36,16 +54,7 @@ export async function register(req: Request, res: Response) {
   // creating account
   const account = await registerAccount(email, password);
 
-  // starting session
-  const session = await startSession(account.id, req.get("User-Agent") ?? null);
-
-  res.cookie("session_token", session.token, {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-    expires: session.expiresAt,
-    path: "/",
-  });
+  await createSession(account.id, req, res);
 
   return res.status(201).json(account);
 }
@@ -69,16 +78,7 @@ export async function login(req: Request, res: Response) {
   // logging in to the account
   const account = await loginAccount(email, password);
 
-  // starting session
-  const session = await startSession(account.id, req.get("User-Agent") ?? null);
-
-  res.cookie("session_token", session.token, {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-    expires: session.expiresAt,
-    path: "/",
-  });
+  await createSession(account.id, req, res);
 
   return res.status(200).json(account);
 }
@@ -149,6 +149,41 @@ export async function handleResetPassword(req: Request, res: Response) {
   const password = dataResult.data.password;
 
   await resetPassword(token, password);
+
+  return res.status(204).end();
+}
+
+export async function handleLoginWithGoogle(req: Request, res: Response) {
+  // getting and validating google token
+  const dataResult = googleTokenSchema.safeParse(req.body);
+
+  if (!dataResult.success) {
+    return res.status(400).json({ message: "invalid google data" });
+  }
+
+  // login into account
+  const account = await loginWithGoogle(dataResult.data.token);
+
+  await createSession(account.id, req, res);
+
+  res.status(200).json(account);
+}
+
+export async function handleLinkGoogleAccount(req: Request, res: Response) {
+  const accountId = req.accountId;
+
+  if (!accountId) {
+    throw new AppError("no account", 401);
+  }
+
+  // getting and validating google token
+  const dataResult = googleTokenSchema.safeParse(req.body);
+
+  if (!dataResult.success) {
+    return res.status(400).json({ message: "invalid google data" });
+  }
+
+  await linkGoogleAccount(accountId, dataResult.data.token);
 
   return res.status(204).end();
 }

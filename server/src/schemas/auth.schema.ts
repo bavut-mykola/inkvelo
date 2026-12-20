@@ -26,3 +26,7 @@ export const newPasswordSchema = z.object({
   token: z.string().min(1),
   password: passwordSchema,
 });
+
+export const googleTokenSchema = z.object({
+  token: z.string().min(1),
+});
