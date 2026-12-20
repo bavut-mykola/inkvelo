@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -43,5 +44,15 @@ export async function deleteSession(tokenHash: string) {
       WHERE token_hash = $1
     `,
     [tokenHash],
+  );
+}
+
+export async function clearAllSessions(accountId: string, client: PoolClient) {
+  await client.query(
+    `
+      DELETE FROM sessions
+      WHERE account_id = $1
+    `,
+    [accountId],
   );
 }

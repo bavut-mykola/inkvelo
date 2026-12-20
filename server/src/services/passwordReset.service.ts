@@ -11,6 +11,7 @@ import {
 import { findAccountByEmail } from "../repositories/account.repository.js";
 import { sendPasswordResetEmail } from "./email.service.js";
 import { AppError } from "../utils/AppError.js";
+import { clearAllSessions } from "../repositories/session.repository.js";
 
 export async function requestPasswordReset(email: string) {
   const account = await findAccountByEmail(email);
@@ -64,6 +65,8 @@ export async function resetPassword(token: string, newPassword: string) {
     // setting used_at and changing password
     await setUsedAt(item.id, client);
     await changePassword(item.account_id, passwordHash, client);
+
+    await clearAllSessions(item.account_id, client);
 
     await client.query(`COMMIT`);
   } catch (error) {
