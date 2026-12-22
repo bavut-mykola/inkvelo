@@ -14,10 +14,13 @@ export async function requireAuth(
     throw new AppError("Unauthorized", 401);
   }
 
-  const accountId = await validateSession(token);
+  const session = await validateSession(token);
 
   // assigning account id to request accountId
-  req.accountId = accountId;
+  req.accountId = session.accountId;
+
+  // asigning session id to request sessionID
+  req.sessionId = session.sessionId;
 
   next();
 }

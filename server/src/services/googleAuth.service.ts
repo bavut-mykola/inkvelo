@@ -37,6 +37,7 @@ export async function verifyGoogleToken(token: string) {
     return {
       googleId: tRes.sub,
       email: tRes.email,
+      nonce: tRes.nonce,
     };
   } catch (error) {
     if (error instanceof AppError) {

@@ -37,7 +37,10 @@ export async function validateSession(token: string) {
     throw new AppError("Invalid or expired session", 401);
   }
 
-  return foundSession.account_id;
+  return {
+    accountId: foundSession.account_id,
+    sessionId: foundSession.id,
+  };
 }
 
 export async function removeSession(token: string) {

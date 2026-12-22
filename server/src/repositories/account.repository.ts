@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -87,4 +88,40 @@ export async function saveGoogleId(accountId: string, googleId: string) {
   if (result.rowCount === 0) {
     throw new AppError("Could not link your Google account.", 409);
   }
+}
+
+export async function findAccountCredentialsById(accountId: string) {
+  // getting account
+  const accountResult = await pool.query(
+    `
+          SELECT password_hash, google_id 
+          FROM accounts
+          WHERE id = $1
+      `,
+    [accountId],
+  );
+
+  if (accountResult.rows.length === 0) {
+    return null;
+  }
+
+  return accountResult.rows[0];
+}
+
+// locking account row until the transaction ends
+export async function lockAccountById(accountId: string, client: PoolClient) {
+  const accountResult = await client.query(
+    `
+      SELECT id, email FROM accounts
+      WHERE id = $1
+      FOR UPDATE
+    `,
+    [accountId],
+  );
+
+  if (accountResult.rows.length === 0) {
+    throw new AppError("account not found", 401);
+  }
+
+  return accountResult.rows[0].email;
 }

@@ -34,3 +34,13 @@ export const googleTokenSchema = z.object({
 export const userNameSchemas = z.object({
   name: z.string().trim().min(1).max(50).nullable(),
 });
+
+export const changeEmailSchema = z
+  .object({
+    newEmail: z.email(),
+    password: z.string().min(1).optional(),
+    googleToken: z.string().min(1).optional(),
+  })
+  .refine((data) => Boolean(data.password) !== Boolean(data.googleToken), {
+    message: "Provide either password or Google token",
+  });
