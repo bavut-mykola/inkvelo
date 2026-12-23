@@ -58,3 +58,8 @@ export const reauthChallengeSchema = z.object({
 export const unlinkGoogleSchema = z.object({
   password: passwordSchema,
 });
+
+export const linkGoogleSchema = z.object({
+  token: z.string().min(1),
+  password: passwordSchema,
+});

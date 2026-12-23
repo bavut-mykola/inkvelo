@@ -6,6 +6,7 @@ import {
   forgotPasswordSchema,
   newPasswordSchema,
   googleTokenSchema,
+  linkGoogleSchema,
 } from "../schemas/auth.schema.js";
 
 import { loginAccount, registerAccount } from "../services/auth.service.js";
@@ -175,19 +176,25 @@ export async function handleLoginWithGoogle(req: Request, res: Response) {
 
 export async function handleLinkGoogleAccount(req: Request, res: Response) {
   const accountId = req.accountId;
+  const sessionId = req.sessionId;
 
-  if (!accountId) {
+  if (!accountId || !sessionId) {
     throw new AppError("no account", 401);
   }
 
-  // getting and validating google token
-  const dataResult = googleTokenSchema.safeParse(req.body);
+  // getting and validating google token and password
+  const dataResult = linkGoogleSchema.safeParse(req.body);
 
   if (!dataResult.success) {
     return res.status(400).json({ message: "invalid google data" });
   }
 
-  await linkGoogleAccount(accountId, dataResult.data.token);
+  await linkGoogleAccount(
+    accountId,
+    dataResult.data.token,
+    dataResult.data.password,
+    sessionId,
+  );
 
   return res.status(204).end();
 }

@@ -64,10 +64,32 @@ export async function loginWithGoogle(token: string) {
 }
 
 // linking google to account
-export async function linkGoogleAccount(accountId: string, token: string) {
+export async function linkGoogleAccount(
+  accountId: string,
+  token: string,
+  password: string,
+  sessionId: string,
+) {
+  await verifyUser(accountId, password, undefined, sessionId, "link_account");
+
   const result = await verifyGoogleToken(token);
 
-  await saveGoogleId(accountId, result.googleId);
+  try {
+    await saveGoogleId(accountId, result.googleId);
+  } catch (error) {
+    if (
+      error instanceof DatabaseError &&
+      error.code === "23505" &&
+      error.constraint === "accounts_google_id_key"
+    ) {
+      throw new AppError(
+        "This Google account is already linked to another account.",
+        409,
+      );
+    }
+
+    throw error;
+  }
 }
 
 export async function registerWithGoogle(token: string) {
