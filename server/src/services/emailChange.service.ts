@@ -82,14 +82,6 @@ export async function requestEmailChange(
   } catch (error) {
     await client.query(`ROLLBACK`);
 
-    if (
-      error instanceof DatabaseError &&
-      error.code === "23505" &&
-      error.constraint === "accounts_email_key"
-    ) {
-      throw new AppError("Account with this email already exists", 409);
-    }
-
     throw error;
   } finally {
     client.release();
@@ -141,6 +133,14 @@ export async function confirmEmailChange(token: string) {
     await client.query(`COMMIT`);
   } catch (error) {
     await client.query(`ROLLBACK`);
+
+    if (
+      error instanceof DatabaseError &&
+      error.code === "23505" &&
+      error.constraint === "accounts_email_key"
+    ) {
+      throw new AppError("Account with this email already exists", 409);
+    }
 
     throw error;
   } finally {

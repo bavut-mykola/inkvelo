@@ -4,6 +4,8 @@ import { requireAuth } from "../middleware/auth.middleware.js";
 import {
   handleNameChange,
   handleStartReauthChallenge,
+  handleRequestEmailChange,
+  handleConfirmEmailChange,
 } from "../controllers/accountSettings.controllers.js";
 
 export const accountRouter = Router();
@@ -14,3 +16,14 @@ accountRouter.post(
   requireAuth,
   handleStartReauthChallenge,
 );
+accountRouter.post(
+  "/email/change/request",
+  requireAuth,
+  handleRequestEmailChange,
+);
+accountRouter.post(
+  "/email/change/request",
+  requireAuth,
+  handleRequestEmailChange,
+);
+accountRouter.post("/email/change/confirm", handleConfirmEmailChange);
