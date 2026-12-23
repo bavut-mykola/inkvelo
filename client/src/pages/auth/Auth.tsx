@@ -1,12 +1,118 @@
-import { Link } from "react-router-dom";
+import z from "zod";
+import { useAuthStore } from "../../stores/auth.store";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { authSchema } from "./schema";
 
 import styles from "./auth.module.scss";
 
 import { animateButton } from "../../utils/buttonAnimation";
+import eyeCloseIcon from "../../assets/icons/eye-close.svg";
+import eyeOpenIcon from "../../assets/icons/eye-open.svg";
 
 function Auth() {
   const [isLogIn, setIsLogIn] = useState<boolean>(true);
+
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const [error, setError] = useState({
+    emailError: "",
+    passwordError: "",
+  });
+  const [mainError, setMainError] = useState<string>("");
+
+  const [isEyeOpen, setIsEyeOpen] = useState<boolean>(false);
+
+  const setUser = useAuthStore((state) => state.setUser);
+
+  const navigate = useNavigate();
+
+  const submitLabel = isLogIn ? "Log in" : "Sign up";
+  const loadingLabel = isLogIn ? "Logging in…" : "Signing up…";
+
+  function switchMode() {
+    setIsLogIn(!isLogIn);
+    setError({ emailError: "", passwordError: "" });
+    setMainError("");
+  }
+
+  async function handleAuth() {
+    setMainError("");
+
+    try {
+      // validating email and password
+      const result = authSchema.safeParse({ email, password });
+
+      if (!result.success) {
+        const errors = z.flattenError(result.error);
+
+        setError({
+          emailError: errors.fieldErrors.email?.[0] ?? "",
+          passwordError: errors.fieldErrors.password?.[0] ?? "",
+        });
+
+        return;
+      }
+
+      setError({
+        emailError: "",
+        passwordError: "",
+      });
+
+      setIsLoading(true);
+
+      let req;
+
+      const fetchData: RequestInit = {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      };
+
+      if (!isLogIn) {
+        req = await fetch(`/api/auth/register`, fetchData);
+      } else {
+        req = await fetch("/api/auth/login", fetchData);
+      }
+
+      if (!req.ok) {
+        const res = await req.json();
+
+        // showing response error
+        setMainError(res.message ?? res[0]?.message ?? "Authentication failed.");
+
+        return;
+      }
+
+      // getting user information
+      const getUserReq = await fetch(`/api/auth/me`, {
+        credentials: "include",
+      });
+
+      const res = await getUserReq.json();
+
+      if (!getUserReq.ok) {
+        setMainError(res.message);
+
+        return;
+      }
+
+      setUser(res);
+
+      setEmail("");
+      setPassword("");
+
+      navigate("/workspace");
+    } catch {
+      setMainError("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
     <main className={styles.auth}>
@@ -39,8 +145,16 @@ function Auth() {
         </div>
 
         <section className={styles.content} aria-labelledby="auth-title">
-          <h1 id="auth-title">Welcome back</h1>
-          <p className={styles.subtitle}>Log in to your Inkvelo account.</p>
+          <div className={styles.intro} key={isLogIn ? "login" : "signup"}>
+            <h1 id="auth-title">
+              {isLogIn ? "Welcome back" : "Create an account"}
+            </h1>
+            <p className={styles.subtitle}>
+              {isLogIn
+                ? "Log in to your Inkvelo account."
+                : "Sign up to create with Inkvelo."}
+            </p>
+          </div>
 
           <div className={styles.card}>
             <div className={styles.fields}>
@@ -50,34 +164,68 @@ function Auth() {
                   type="email"
                   autoComplete="email"
                   placeholder="Enter your email"
+                  value={email}
+                  aria-invalid={Boolean(error.emailError)}
+                  aria-describedby={
+                    error.emailError ? "email-error" : undefined
+                  }
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                  }}
                 />
               </label>
+              {error.emailError && (
+                <p id="email-error" className={styles.error} role="alert">
+                  {error.emailError}
+                </p>
+              )}
               <label>
                 Password
                 <span className={styles.password}>
                   <input
-                    type="password"
-                    autoComplete="current-password"
+                    type={isEyeOpen ? "text" : "password"}
+                    autoComplete={isLogIn ? "current-password" : "new-password"}
                     placeholder="Enter your password"
+                    value={password}
+                    aria-invalid={Boolean(error.passwordError)}
+                    aria-describedby={
+                      error.passwordError ? "password-error" : undefined
+                    }
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                    }}
                   />
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                  >
-                    <path d="m2 2 20 20M9.9 5.2A11.6 11.6 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-2.4 3.1M6.2 6.2C3.6 8.3 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.8-2.2M9.2 9.2a4 4 0 0 0 5.6 5.6M12 8a4 4 0 0 1 4 4" />
-                  </svg>
+                  <img
+                    src={!isEyeOpen ? eyeCloseIcon : eyeOpenIcon}
+                    alt=""
+                    onClick={() => setIsEyeOpen(!isEyeOpen)}
+                  />
                 </span>
               </label>
+              {error.passwordError && (
+                <p id="password-error" className={styles.error} role="alert">
+                  {error.passwordError}
+                </p>
+              )}
+              {mainError && (
+                <p className={styles.mainError} role="alert">
+                  {mainError}
+                </p>
+              )}
             </div>
 
             <button
               className={styles.login}
               type="button"
-              onClick={(e) => animateButton(e, styles.active)}
+              disabled={isLoading}
+              aria-busy={isLoading}
+              onClick={(e) => {
+                animateButton(e, styles.active);
+                handleAuth();
+              }}
             >
-              {isLogIn ? "Log in" : "Sign up"}
+              {isLoading && <span className={styles.spinner} aria-hidden="true" />}
+              {isLoading ? loadingLabel : submitLabel}
             </button>
             <div className={styles.divider}>or</div>
             <button
@@ -106,19 +254,11 @@ function Auth() {
               Continue with Google
             </button>
 
-            <p className={styles.signup} onClick={() => setIsLogIn(!isLogIn)}>
-              {isLogIn ? (
-                <>
-                  {" "}
-                  Don’t have an account?{" "}
-                  <button type="button">Sign up</button>{" "}
-                </>
-              ) : (
-                <>
-                  Already have an acount?{" "}
-                  <button type="button">Log in</button>{" "}
-                </>
-              )}
+            <p className={styles.signup}>
+              {isLogIn ? "Don’t have an account?" : "Already have an account?"}
+              <button type="button" disabled={isLoading} onClick={switchMode}>
+                {isLogIn ? "Sign up" : "Log in"}
+              </button>
             </p>
           </div>
           <p className={styles.backHome}>

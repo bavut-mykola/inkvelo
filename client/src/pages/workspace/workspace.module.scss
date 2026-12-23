@@ -1,0 +1,146 @@
+:global(body):has(.workspace) {
+  margin-top: 0;
+}
+
+.workspace {
+  display: flex;
+  min-height: 100svh;
+  padding: 25px 0 23px clamp(16px, 2.18vw, 33px);
+  background: var(--color-background);
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: max(32px, calc(22svh - 2vw)) var(--spacing-lg) var(--spacing-xl);
+  text-align: center;
+
+  h1 {
+    margin-top: clamp(18px, 2vw, 28px);
+    font-size: clamp(30px, 3.2vw, 46px);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+  }
+
+  p {
+    margin-top: clamp(18px, 2vw, 28px);
+    color: var(--color-text-secondary);
+    font-size: clamp(16px, 1.8vw, 26px);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-normal);
+  }
+}
+
+.newFileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  width: min(100%, clamp(176px, 18.5vw, 268px));
+  min-height: clamp(44px, 4.7vw, 68px);
+  margin-top: clamp(48px, 5.7vw, 82px);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-text-hover);
+  border-radius: var(--radius-12);
+  background: var(--color-button-background);
+  color: var(--color-button-text);
+  box-shadow: 0 3px 6px rgba(34, 34, 34, 0.16);
+  font-size: clamp(12px, 1.2vw, 18px);
+  transition: var(--transition-normal);
+
+  img {
+    flex-shrink: 0;
+    width: clamp(16px, 1.46vw, 22px);
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    background: var(--color-text-heading);
+    box-shadow: var(--hover-shadow-button);
+  }
+
+  &:active,
+  &.active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 4px 8px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.viewIcon {
+  width: clamp(64px, 6.62vw, 100px);
+}
+
+.content:not([data-view="files"]) {
+  padding-top: max(32px, calc(22svh - 25px));
+
+  h1 {
+    font-size: clamp(30px, 3.18vw, 48px);
+  }
+
+  p {
+    color: #858585;
+  }
+}
+
+.content[data-view="recent"],
+.content[data-view="assets"] {
+  h1 {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  p,
+  button {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-weight: var(--font-weight-regular);
+  }
+
+  p {
+    margin-top: clamp(20px, 2.4vw, 36px);
+  }
+
+  button {
+    width: min(100%, clamp(190px, 18.52vw, 280px));
+    min-height: clamp(44px, 4.63vw, 70px);
+    gap: var(--spacing-lg);
+    background: #252525;
+  }
+}
+
+.content[data-view="trash"] {
+  padding-top: max(32px, calc(16.3svh - 25px));
+
+  h1 {
+    margin-top: clamp(18px, 2vw, 28px);
+  }
+
+  p {
+    margin-top: clamp(16px, 1.6vw, 24px);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .viewIcon {
+    margin-bottom: clamp(36px, 3.7vw, 56px);
+  }
+}
+
+@media (max-width: 600px) {
+  .workspace {
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-md);
+  }
+
+  .content[data-view] {
+    justify-content: center;
+    padding: var(--spacing-xl) var(--spacing-sm);
+  }
+
+  .newFileButton {
+    margin-top: var(--spacing-xl);
+  }
+}

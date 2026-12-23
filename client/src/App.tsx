@@ -1,11 +1,32 @@
+import { useSyncExternalStore } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
 import Home from "./pages/home/Home";
 import Auth from "./pages/auth/Auth";
+import Workspace from "./pages/workspace/Workspace";
+import Settings from "./pages/settings/Settings";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import StatusPage from "./pages/status/StatusPage";
+
+const smallScreen = window.matchMedia("(width < 1279px)");
+
+function subscribeToScreenSize(onChange: () => void) {
+  smallScreen.addEventListener("change", onChange);
+  return () => smallScreen.removeEventListener("change", onChange);
+}
 
 function App() {
+  const isSmallScreen = useSyncExternalStore(
+    subscribeToScreenSize,
+    () => smallScreen.matches,
+  );
+
+  if (isSmallScreen) {
+    return <StatusPage variant="smallScreen" />;
+  }
+
   return (
     <Routes>
       <Route
@@ -19,6 +40,11 @@ function App() {
         }
       />
       <Route path="/auth" element={<Auth />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/workspace" element={<Workspace />} />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+      <Route path="*" element={<StatusPage variant="notFound" />} />
     </Routes>
   );
 }
