@@ -125,3 +125,13 @@ export async function lockAccountById(accountId: string, client: PoolClient) {
 
   return accountResult.rows[0].email;
 }
+
+export async function deleteAccount(accountId: string) {
+  await pool.query(
+    `
+      DELETE FROM accounts
+      WHERE id = $1
+    `,
+    [accountId],
+  );
+}

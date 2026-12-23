@@ -1,3 +1,4 @@
+import { GoogleToken } from "google-auth-library";
 import z from "zod";
 
 const passwordSchema = z
@@ -44,3 +45,8 @@ export const changeEmailSchema = z
   .refine((data) => Boolean(data.password) !== Boolean(data.googleToken), {
     message: "Provide either password or Google token",
   });
+
+export const deleteAccountSchema = z.object({
+  password: passwordSchema,
+  GoogleToken: z.string().min(1).optional(),
+});

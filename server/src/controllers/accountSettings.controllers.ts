@@ -6,12 +6,30 @@ import {
   userNameSchemas,
   changeEmailSchema,
   googleTokenSchema,
+  deleteAccountSchema,
 } from "../schemas/auth.schema.js";
 import { startReauthChallenge } from "../services/reauth.service.js";
 import {
   confirmEmailChange,
   requestEmailChange,
 } from "../services/emailChange.service.js";
+import { removeAccount } from "../services/deleteAccount.service.js";
+import { clearAllSessions } from "../repositories/session.repository.js";
+
+// getting account and session IDs, validating and returning them
+function validateAccountAndSessionId(req: Request) {
+  const accountId = req.accountId;
+  const sessionId = req.sessionId;
+
+  if (!accountId || !sessionId) {
+    throw new AppError("no account or session id", 401);
+  }
+
+  return {
+    accountId: accountId,
+    sessionId: sessionId,
+  };
+}
 
 export async function handleNameChange(req: Request, res: Response) {
   // getting account id and validating it
@@ -50,12 +68,7 @@ export async function handleStartReauthChallenge(req: Request, res: Response) {
 }
 
 export async function handleRequestEmailChange(req: Request, res: Response) {
-  const accountId = req.accountId;
-  const sessionId = req.sessionId;
-
-  if (!accountId || !sessionId) {
-    throw new AppError("no account or session id", 401);
-  }
+  const result = validateAccountAndSessionId(req);
 
   const bodyData = changeEmailSchema.safeParse(req.body);
 
@@ -64,11 +77,11 @@ export async function handleRequestEmailChange(req: Request, res: Response) {
   }
 
   await requestEmailChange(
-    accountId,
+    result.accountId,
     bodyData.data.newEmail,
     bodyData.data.password,
     bodyData.data.googleToken,
-    sessionId,
+    result.sessionId,
   );
 
   return res.status(204).end();
@@ -82,6 +95,27 @@ export async function handleConfirmEmailChange(req: Request, res: Response) {
   }
 
   await confirmEmailChange(dataResult.data.token);
+
+  return res.status(204).end();
+}
+
+export async function handleRemoveAccount(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const bodyData = deleteAccountSchema.safeParse(req.body);
+
+  if (!bodyData.success) {
+    throw new AppError("invalid data", 400);
+  }
+
+  await removeAccount(
+    result.accountId,
+    bodyData.data.password,
+    bodyData.data.GoogleToken,
+    result.sessionId,
+  );
+
+  res.clearCookie("session_token");
 
   return res.status(204).end();
 }
