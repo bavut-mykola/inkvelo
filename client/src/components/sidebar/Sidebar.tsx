@@ -1,5 +1,8 @@
 import { Link, NavLink } from "react-router-dom";
 
+import UserIcon from "../userIcon/UserIcon";
+import { useAuthStore } from "../../stores/auth.store";
+
 import clockIcon from "../../assets/icons/clock-icon-.svg";
 import filesIcon from "../../assets/icons/files-icon.svg";
 import imageIcon from "../../assets/icons/image-icon.svg";
@@ -25,6 +28,7 @@ type SidebarProps = {
 };
 
 function Sidebar({ folders = [], activeView }: SidebarProps) {
+  const userEmail = useAuthStore((state) => state.user?.email ?? "");
   return (
     <aside className={styles.sidebar}>
       <Link to={"/"} className={styles.logo}>
@@ -32,7 +36,7 @@ function Sidebar({ folders = [], activeView }: SidebarProps) {
       </Link>
 
       <div className={styles.account}>
-        <span className={styles.avatar}>M</span>
+        <UserIcon email={userEmail} size={32} />
         <div>
           <p>My account</p>
           <p className={styles.accountSubtitle}>Personal Workspace</p>

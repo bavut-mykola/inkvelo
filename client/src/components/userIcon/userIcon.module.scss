@@ -1,0 +1,15 @@
+.userAvatar {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+
+  span {
+    color: #ffffff;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: 1;
+  }
+}

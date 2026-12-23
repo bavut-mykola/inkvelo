@@ -9,6 +9,9 @@ import styles from "./settings.module.scss";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
+import { nameSchema } from "./settingsSchema";
+
+import UserIcon from "../../components/userIcon/UserIcon";
 
 const themes = [
   { name: "Light", preview: lightTheme },
@@ -19,9 +22,18 @@ const themes = [
 function Settings() {
   const [error, setError] = useState<string>("");
 
-  const clearUser = useAuthStore((state) => state.clearUser);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const navigate = useNavigate();
+
+  const clearUser = useAuthStore((state) => state.clearUser);
+  const setUser = useAuthStore((state) => state.setUser);
+
+  const userName = useAuthStore((state) => state.user?.name ?? "");
+  const userEmail = useAuthStore((state) => state.user?.email ?? "");
+  const user = useAuthStore((state) => state.user);
+
+  const [name, setName] = useState<string>(userName);
 
   async function handleLogout() {
     try {
@@ -42,6 +54,44 @@ function Settings() {
       setError("Unable to log out. Please try again.");
     }
   }
+
+  async function saveChanges() {
+    setError("");
+
+    try {
+      setIsLoading(true);
+
+      const normalizedName = name.trim() === "" ? null : name.trim();
+
+      const nameResult = nameSchema.safeParse({ name: normalizedName });
+
+      if (!nameResult.success) {
+        throw new Error("invalid name");
+      }
+
+      const req = await fetch(`/api/account/account-name`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nameResult.data),
+      });
+
+      if (!req.ok) {
+        throw new Error("Failed to change name");
+      }
+
+      if (user === null) return;
+
+      const userCopy = { ...user, name: nameResult.data.name };
+
+      setUser(userCopy);
+    } catch (error) {
+      setError("Failed to change name");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <main className={styles.settings}>
       <Sidebar />
@@ -52,7 +102,14 @@ function Settings() {
             <h1>Settings</h1>
             <p>Manage your account and workspace preferences.</p>
           </div>
-          <button type="button" className={styles.save}>
+          <button
+            type="button"
+            className={styles.save}
+            onClick={() => {
+              saveChanges();
+            }}
+            disabled={isLoading}
+          >
             Save changes
           </button>
         </header>
@@ -64,17 +121,22 @@ function Settings() {
           </div>
           <div>
             <div className={styles.photo}>
-              <span className={styles.avatar}>M</span>
+              <UserIcon email={userEmail} size={64} />
               <button type="button">Change photo</button>
             </div>
             <div className={styles.fields}>
               <label>
                 Display name
-                <input readOnly value="Maya Chen" />
+                <input
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                  }}
+                />
               </label>
               <label>
                 Email address
-                <input readOnly value="maya@example.com" />
+                <input value={userEmail} />
               </label>
             </div>
           </div>
