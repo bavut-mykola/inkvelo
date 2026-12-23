@@ -7,7 +7,7 @@ export async function requireAuth(
   res: Response,
   next: NextFunction,
 ) {
-  // gettings token from session
+  // gettings token from cookie
   const token = req.cookies.session_token;
 
   if (!token || typeof token !== "string") {
