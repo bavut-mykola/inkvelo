@@ -54,3 +54,7 @@ export const deleteAccountSchema = z.object({
 export const reauthChallengeSchema = z.object({
   purpose: z.enum(["change_email", "delete_account"]),
 });
+
+export const unlinkGoogleSchema = z.object({
+  password: passwordSchema,
+});

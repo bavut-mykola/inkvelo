@@ -135,3 +135,20 @@ export async function deleteAccount(accountId: string) {
     [accountId],
   );
 }
+
+export async function removeGoogleId(accountId: string) {
+  const result = await pool.query(
+    `
+      UPDATE accounts
+      SET google_id = NULL
+      WHERE id = $1
+      AND password_hash IS NOT NULL
+      AND google_id IS NOT NULL
+    `,
+    [accountId],
+  );
+
+  if (result.rowCount === 0) {
+    throw new AppError("Could not unlink your Google account.", 409);
+  }
+}

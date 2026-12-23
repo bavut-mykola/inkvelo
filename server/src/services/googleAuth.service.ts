@@ -5,8 +5,10 @@ import {
   createAccount,
   findAccountByEmail,
   findAccountByGoogleId,
+  removeGoogleId,
   saveGoogleId,
 } from "../repositories/account.repository.js";
+import { verifyUser } from "./reauth.service.js";
 
 const client = new OAuth2Client();
 
@@ -102,4 +104,14 @@ export async function registerWithGoogle(token: string) {
 
     throw error;
   }
+}
+
+export async function unlinkGoogleAccount(
+  accountId: string,
+  password: string,
+  sessionId: string,
+) {
+  await verifyUser(accountId, password, undefined, sessionId, "unlink_google");
+
+  await removeGoogleId(accountId);
 }
