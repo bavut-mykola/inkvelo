@@ -6,6 +6,7 @@ import {
   handleStartReauthChallenge,
   handleRequestEmailChange,
   handleConfirmEmailChange,
+  handleRemoveAccount,
 } from "../controllers/accountSettings.controllers.js";
 
 export const accountRouter = Router();
@@ -27,3 +28,4 @@ accountRouter.post(
   handleRequestEmailChange,
 );
 accountRouter.post("/email/change/confirm", handleConfirmEmailChange);
+accountRouter.delete("/delete", requireAuth, handleRemoveAccount);

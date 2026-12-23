@@ -7,6 +7,7 @@ import {
   changeEmailSchema,
   googleTokenSchema,
   deleteAccountSchema,
+  reauthChallengeSchema,
 } from "../schemas/auth.schema.js";
 import { startReauthChallenge } from "../services/reauth.service.js";
 import {
@@ -14,7 +15,6 @@ import {
   requestEmailChange,
 } from "../services/emailChange.service.js";
 import { removeAccount } from "../services/deleteAccount.service.js";
-import { clearAllSessions } from "../repositories/session.repository.js";
 
 // getting account and session IDs, validating and returning them
 function validateAccountAndSessionId(req: Request) {
@@ -58,10 +58,17 @@ export async function handleStartReauthChallenge(req: Request, res: Response) {
     throw new AppError("Unauthorized", 401);
   }
 
+  // getting and validating purpose
+  const bodyData = reauthChallengeSchema.safeParse(req.body);
+
+  if (!bodyData.success) {
+    throw new AppError("invalid data", 400);
+  }
+
   const result = await startReauthChallenge(
     accountId,
     sessionId,
-    "change_email",
+    bodyData.data.purpose,
   );
 
   return res.status(201).json({ nonce: result });
@@ -102,6 +109,7 @@ export async function handleConfirmEmailChange(req: Request, res: Response) {
 export async function handleRemoveAccount(req: Request, res: Response) {
   const result = validateAccountAndSessionId(req);
 
+  // getting and validating request data
   const bodyData = deleteAccountSchema.safeParse(req.body);
 
   if (!bodyData.success) {

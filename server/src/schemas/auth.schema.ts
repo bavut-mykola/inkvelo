@@ -50,3 +50,7 @@ export const deleteAccountSchema = z.object({
   password: passwordSchema,
   GoogleToken: z.string().min(1).optional(),
 });
+
+export const reauthChallengeSchema = z.object({
+  purpose: z.enum(["change_email", "delete_account"]),
+});
