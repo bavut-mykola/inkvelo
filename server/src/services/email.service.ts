@@ -60,6 +60,7 @@ export async function sendEmailChangeConfirmation(
   });
 
   if (result.error) {
+    console.error(result.error);
     throw new AppError("Failed to send email change email", 500);
   }
 }

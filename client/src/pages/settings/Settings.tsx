@@ -5,11 +5,12 @@ import systemTheme from "../../assets/icons/theme-system.svg";
 import radio from "../../assets/icons/radio.svg";
 import selectedRadio from "../../assets/icons/radio-selected.svg";
 import styles from "./settings.module.scss";
+import authStyles from "../auth/auth.module.scss";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
-import { nameSchema } from "./settingsSchema";
+import { nameSchema, emailSchema } from "./settingsSchema";
 
 import UserIcon from "../../components/userIcon/UserIcon";
 
@@ -21,8 +22,14 @@ const themes = [
 
 function Settings() {
   const [error, setError] = useState<string>("");
+  const [errors, setErrors] = useState<string[]>([]);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isEmailSent, setIsEmailSent] = useState<boolean>(false);
+  const [showEmailPassword, setShowEmailPassword] = useState(false);
+  const [emailPassword, setEmailPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const emailFieldsRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
 
@@ -34,6 +41,24 @@ function Settings() {
   const user = useAuthStore((state) => state.user);
 
   const [name, setName] = useState<string>(userName);
+  const [email, setEmail] = useState<string>(userEmail);
+
+  useEffect(() => {
+    if (!showEmailPassword) return;
+
+    function closePasswordOnOutsideClick(event: MouseEvent) {
+      if (
+        event.target instanceof Node &&
+        !emailFieldsRef.current?.contains(event.target)
+      ) {
+        setShowEmailPassword(false);
+      }
+    }
+
+    document.addEventListener("click", closePasswordOnOutsideClick, true);
+    return () =>
+      document.removeEventListener("click", closePasswordOnOutsideClick, true);
+  }, [showEmailPassword]);
 
   async function handleLogout() {
     try {
@@ -57,32 +82,90 @@ function Settings() {
 
   async function saveChanges() {
     setError("");
+    setErrors([]);
 
     try {
       setIsLoading(true);
 
+      // name might be null so instead of "" we get null
       const normalizedName = name.trim() === "" ? null : name.trim();
 
       const nameResult = nameSchema.safeParse({ name: normalizedName });
+      const emailResult = emailSchema.safeParse({ email: email });
 
       if (!nameResult.success) {
         throw new Error("invalid name");
       }
+      if (!emailResult.success) {
+        throw new Error("invalid email");
+      }
 
-      const req = await fetch(`/api/account/account-name`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nameResult.data),
-      });
+      function fetchData(method: string, data: unknown): RequestInit {
+        return {
+          method: method,
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        };
+      }
 
-      if (!req.ok) {
-        throw new Error("Failed to change name");
+      const nameReq = await fetch(
+        `/api/account/account-name`,
+        fetchData("PATCH", nameResult.data),
+      );
+
+      let emailReq;
+      if (email !== userEmail) {
+        if (!emailPassword) {
+          setEmailError(
+            "Enter your current password to change your email address.",
+          );
+          setShowEmailPassword(true);
+        } else {
+          emailReq = await fetch(
+            `/api/account/email/change/request`,
+            fetchData("POST", {
+              newEmail: emailResult.data.email,
+              password: emailPassword,
+            }),
+          );
+        }
+      }
+
+      if (emailReq?.ok) {
+        setIsEmailSent(true);
+      }
+
+      if (emailReq?.ok === false) {
+        const res = await emailReq.json();
+        setEmailError(res.message);
+      }
+
+      const responses = [
+        { res: nameReq, message: "Failed to change name" },
+        { res: emailReq, message: "Failed to change email" },
+      ];
+
+      const newErrors = [];
+
+      // colecting all errors to render them
+      for (const response of responses) {
+        if (response.res?.ok === false) {
+          newErrors.push(response.message);
+        }
+      }
+      console.log(newErrors);
+
+      if (newErrors.length > 0) {
+        setErrors(newErrors);
       }
 
       if (user === null) return;
 
-      const userCopy = { ...user, name: nameResult.data.name };
+      const userCopy = {
+        ...user,
+        name: nameReq.ok ? nameResult.data.name : user.name,
+      };
 
       setUser(userCopy);
     } catch (error) {
@@ -109,8 +192,18 @@ function Settings() {
               saveChanges();
             }}
             disabled={isLoading}
+            aria-busy={isLoading}
+            aria-label="Save changes"
           >
-            Save changes
+            {isLoading ? (
+              <span
+                className={authStyles.spinner}
+                style={{ display: "block", marginInline: "auto" }}
+                aria-hidden="true"
+              />
+            ) : (
+              "Save changes"
+            )}
           </button>
         </header>
 
@@ -125,19 +218,79 @@ function Settings() {
               <button type="button">Change photo</button>
             </div>
             <div className={styles.fields}>
-              <label>
-                Display name
-                <input
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                  }}
-                />
-              </label>
-              <label>
-                Email address
-                <input value={userEmail} />
-              </label>
+              <div>
+                <label>
+                  Display name
+                  <input
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                    }}
+                  />
+                </label>
+                {(errors.includes("Failed to change name") ||
+                  error === "Failed to change name") && (
+                  <p className={styles.error} role="alert">
+                    Failed to change name
+                  </p>
+                )}
+              </div>
+              <div ref={emailFieldsRef}>
+                <label>
+                  Email address
+                  <input
+                    value={email}
+                    disabled={isLoading}
+                    onFocus={() => setShowEmailPassword(true)}
+                    onClick={(e) => {
+                      setShowEmailPassword(true);
+                      e.currentTarget.select();
+                    }}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setIsEmailSent(false);
+                      setEmailError("");
+                    }}
+                  />
+                </label>
+                {(emailError || errors.includes("Failed to change email")) && (
+                  <p
+                    className={styles.error}
+                    style={{ marginTop: 5 }}
+                    role="alert"
+                  >
+                    {emailError || "Failed to change email"}
+                  </p>
+                )}
+                {showEmailPassword && (
+                  <label
+                    style={{ display: "block", marginTop: "var(--spacing-md)" }}
+                  >
+                    Enter your current password to confirm the email change
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      value={emailPassword}
+                      disabled={isLoading}
+                      onChange={(e) => {
+                        setEmailPassword(e.target.value);
+                        setEmailError("");
+                      }}
+                    />
+                  </label>
+                )}
+                <div role="status">
+                  {isEmailSent && (
+                    <p>
+                      <strong>Check your inbox</strong>
+                      <br />
+                      We've sent a confirmation link to your new email address.
+                      Your current email address will remain unchanged until you
+                      confirm the change.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -189,7 +342,7 @@ function Settings() {
             <p>Sign out of Inkvelo on this device.</p>
           </div>
           <div className={styles.actions}>
-            {error && (
+            {error && error !== "Failed to change name" && (
               <p className={styles.error} role="alert">
                 {error}
               </p>

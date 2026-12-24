@@ -23,7 +23,7 @@ function App() {
     () => smallScreen.matches,
   );
 
-  if (isSmallScreen) {
+  if (isSmallScreen && !import.meta.env.DEV) {
     return <StatusPage variant="smallScreen" />;
   }
 
