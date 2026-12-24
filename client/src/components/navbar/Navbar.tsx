@@ -3,8 +3,14 @@ import { Link } from "react-router-dom";
 import styles from "./Navbar.module.scss";
 
 import { animateButton } from "../../utils/buttonAnimation";
+import { useAuthStore } from "../../stores/auth.store";
+import { useGetStarted } from "../../hooks/useGetStarted";
 
 function Navbar() {
+  const user = useAuthStore((state) => state.user);
+
+  const getStarted = useGetStarted();
+
   return (
     <header className={styles.header}>
       <div className={styles.linkBox}>
@@ -24,15 +30,20 @@ function Navbar() {
       </nav>
 
       <div className={styles.navButtonsBlock}>
-        <Link
-          to={"/auth"}
-          onClick={(e) => animateButton(e, styles.active)}
-          className={styles.logInBtn}
-        >
-          log in
-        </Link>
+        {!user && (
+          <Link
+            to={"/auth"}
+            onClick={(e) => animateButton(e, styles.active)}
+            className={styles.logInBtn}
+          >
+            log in
+          </Link>
+        )}
         <button
-          onClick={(e) => animateButton(e, styles.active)}
+          onClick={(e) => {
+            animateButton(e, styles.active);
+            getStarted();
+          }}
           className={styles.startBtn}
         >
           get started

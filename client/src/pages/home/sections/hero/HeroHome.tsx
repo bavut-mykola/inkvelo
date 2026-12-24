@@ -1,8 +1,10 @@
 import styles from "./heroHome.module.scss";
 
 import { animateButton } from "../../../../utils/buttonAnimation";
+import { useGetStarted } from "../../../../hooks/useGetStarted";
 
 function HeroHome() {
+  const getStarted = useGetStarted();
   return (
     <section className={styles.heroSection}>
       <div className={styles.heroTitleBox}>
@@ -14,7 +16,12 @@ function HeroHome() {
       </div>
 
       <div className={styles.heroButtonBox}>
-        <button onClick={(e) => animateButton(e, styles.active)}>
+        <button
+          onClick={(e) => {
+            animateButton(e, styles.active);
+            getStarted();
+          }}
+        >
           start creating
         </button>
       </div>

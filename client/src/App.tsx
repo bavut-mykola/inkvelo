@@ -9,6 +9,7 @@ import Workspace from "./pages/workspace/Workspace";
 import Settings from "./pages/settings/Settings";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import StatusPage from "./pages/status/StatusPage";
+import ConfirmEmail from "./pages/confirmEmail/ConfirmEmail";
 
 const smallScreen = window.matchMedia("(width < 1279px)");
 
@@ -44,6 +45,7 @@ function App() {
         <Route path="/workspace" element={<Workspace />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
+      <Route path="/confirm-email" element={<ConfirmEmail />} />
       <Route path="*" element={<StatusPage variant="notFound" />} />
     </Routes>
   );
