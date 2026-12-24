@@ -10,10 +10,13 @@ import authStyles from "../auth/auth.module.scss";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
-import { nameSchema, emailSchema } from "./settingsSchema";
+import { nameSchema, emailSchema, passwordSchema } from "./settingsSchema";
 
 import UserIcon from "../../components/userIcon/UserIcon";
-import { input } from "zod";
+
+const incorrectCurrentPassword = "Current password is incorrect.";
+const emailPasswordRequired =
+  "Enter your current password to change your email address.";
 
 const themes = [
   { name: "Light", preview: lightTheme },
@@ -34,6 +37,10 @@ function Settings() {
 
   const [isPasswordChanging, setIsPasswordChanging] = useState<boolean>(false);
   const [password, setPassword] = useState<string>("");
+  const [passwordError, setPasswordError] = useState<string>("");
+
+  const [currentPassword, setCurrentPassword] = useState<string>("");
+  const [curPassError, setCurPassError] = useState<string>("");
 
   const navigate = useNavigate();
 
@@ -46,6 +53,15 @@ function Settings() {
 
   const [name, setName] = useState<string>(userName);
   const [email, setEmail] = useState<string>(userEmail);
+  const emailPasswordError =
+    emailError === emailPasswordRequired || emailError === incorrectCurrentPassword
+      ? emailError
+      : "";
+  const nameFieldError = errors.find(
+    (message) =>
+      message === "Invalid display name." || message === "Failed to change name",
+  );
+  const emailFieldError = emailPasswordError ? "" : emailError;
 
   useEffect(() => {
     if (!showEmailPassword) return;
@@ -87,6 +103,9 @@ function Settings() {
   async function saveChanges() {
     setError("");
     setErrors([]);
+    setEmailError("");
+    setCurPassError("");
+    setPasswordError("");
 
     try {
       setIsLoading(true);
@@ -96,12 +115,26 @@ function Settings() {
 
       const nameResult = nameSchema.safeParse({ name: normalizedName });
       const emailResult = emailSchema.safeParse({ email: email });
+      const passwordResult = passwordSchema.safeParse(password);
 
       if (!nameResult.success) {
-        throw new Error("invalid name");
+        setErrors(["Invalid display name."]);
+        return;
       }
       if (!emailResult.success) {
-        throw new Error("invalid email");
+        setEmailError("Invalid email address.");
+        return;
+      }
+      if (password && !passwordResult.success) {
+        setPasswordError(
+          passwordResult.error.issues[0]?.message ?? "Invalid password.",
+        );
+        return;
+      }
+
+      if (!currentPassword) {
+        setCurPassError("Confirm your current password");
+        return;
       }
 
       function fetchData(method: string, data: unknown): RequestInit {
@@ -121,9 +154,7 @@ function Settings() {
       let emailReq;
       if (email !== userEmail) {
         if (!emailPassword) {
-          setEmailError(
-            "Enter your current password to change your email address.",
-          );
+          setEmailError(emailPasswordRequired);
           setShowEmailPassword(true);
         } else {
           emailReq = await fetch(
@@ -136,18 +167,44 @@ function Settings() {
         }
       }
 
+      let passwordReq;
+      if (password) {
+        passwordReq = await fetch(
+          `/api/account/password/change`,
+          fetchData("PATCH", {
+            currentPassword: currentPassword,
+            newPassword: passwordResult.data,
+          }),
+        );
+      }
+
       if (emailReq?.ok) {
         setIsEmailSent(true);
       }
-
       if (emailReq?.ok === false) {
-        const res = await emailReq.json();
-        setEmailError(res.message);
+        const res = await emailReq.json().catch(() => null);
+        if (emailReq.status === 401 && res?.message === "invalid data") {
+          setEmailError(incorrectCurrentPassword);
+          setShowEmailPassword(true);
+        } else {
+          setEmailError(res?.message || "Failed to change email");
+        }
+      }
+      if (passwordReq?.ok) {
+        clearUser();
+        navigate("/auth");
+      }
+      if (passwordReq?.ok === false) {
+        const res = await passwordReq.json().catch(() => null);
+        if (passwordReq.status === 401 && res?.message === "invalid data") {
+          setCurPassError(incorrectCurrentPassword);
+        } else {
+          setPasswordError(res?.message || "Failed to change password.");
+        }
       }
 
       const responses = [
         { res: nameReq, message: "Failed to change name" },
-        { res: emailReq, message: "Failed to change email" },
       ];
 
       const newErrors = [];
@@ -173,7 +230,7 @@ function Settings() {
 
       setUser(userCopy);
     } catch (error) {
-      setError("Failed to change name");
+      setError("Failed");
     } finally {
       setIsLoading(false);
     }
@@ -229,13 +286,15 @@ function Settings() {
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
+                      setErrors((messages) =>
+                        messages.filter((message) => message !== nameFieldError),
+                      );
                     }}
                   />
                 </label>
-                {(errors.includes("Failed to change name") ||
-                  error === "Failed to change name") && (
+                {nameFieldError && (
                   <p className={styles.error} role="alert">
-                    Failed to change name
+                    {nameFieldError}
                   </p>
                 )}
               </div>
@@ -257,16 +316,16 @@ function Settings() {
                     }}
                   />
                 </label>
-                {(emailError || errors.includes("Failed to change email")) && (
+                {emailFieldError && (
                   <p
                     className={styles.error}
                     style={{ marginTop: 5 }}
                     role="alert"
                   >
-                    {emailError || "Failed to change email"}
+                    {emailFieldError}
                   </p>
                 )}
-                {showEmailPassword && (
+                {(showEmailPassword || emailPasswordError) && (
                   <label
                     style={{ display: "block", marginTop: "var(--spacing-md)" }}
                   >
@@ -275,13 +334,29 @@ function Settings() {
                       type="password"
                       autoComplete="current-password"
                       value={emailPassword}
+                      aria-invalid={Boolean(emailPasswordError)}
+                      aria-describedby={
+                        emailPasswordError ? "email-password-error" : undefined
+                      }
                       disabled={isLoading}
                       onChange={(e) => {
                         setEmailPassword(e.target.value);
-                        setEmailError("");
+                        if (emailPasswordError) {
+                          setEmailError("");
+                        }
                       }}
                     />
                   </label>
+                )}
+                {emailPasswordError && (
+                  <p
+                    id="email-password-error"
+                    className={styles.error}
+                    style={{ marginTop: 5 }}
+                    role="alert"
+                  >
+                    {emailPasswordError}
+                  </p>
                 )}
                 <div role="status">
                   {isEmailSent && (
@@ -306,17 +381,69 @@ function Settings() {
           </div>
           <div className={styles.actions}>
             {isPasswordChanging ? (
-              <input
-                type="password"
-                className={styles.passwordChange}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                }}
-                onClick={(e) => {
-                  e.currentTarget.select();
-                }}
-              />
+              <div className={styles.passwordField}>
+                <label>
+                  Current password
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    className={styles.passwordChange}
+                    aria-invalid={Boolean(curPassError)}
+                    aria-describedby={
+                      curPassError ? "current-password-error" : undefined
+                    }
+                    value={currentPassword}
+                    onChange={(e) => {
+                      setCurrentPassword(e.target.value);
+                      setCurPassError("");
+                    }}
+                  />
+                </label>
+                {curPassError && (
+                  <p
+                    id="current-password-error"
+                    className={styles.error}
+                    role="alert"
+                  >
+                    {curPassError}
+                  </p>
+                )}
+                {curPassError === incorrectCurrentPassword && (
+                  <a
+                    className={styles.forgotPassword}
+                    role="link"
+                    aria-disabled="true"
+                  >
+                    Forgot your password?
+                  </a>
+                )}
+                <label>
+                  New password
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    className={styles.passwordChange}
+                    aria-invalid={Boolean(passwordError)}
+                    aria-describedby={
+                      passwordError ? "new-password-error" : undefined
+                    }
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setPasswordError("");
+                    }}
+                  />
+                </label>
+                {passwordError && (
+                  <p
+                    id="new-password-error"
+                    className={styles.error}
+                    role="alert"
+                  >
+                    {passwordError}
+                  </p>
+                )}
+              </div>
             ) : (
               <span aria-hidden="true">••••••••••••</span>
             )}
@@ -324,6 +451,9 @@ function Settings() {
               type="button"
               onClick={() => {
                 setIsPasswordChanging(!isPasswordChanging);
+                setPassword("");
+                setPasswordError("");
+                setCurPassError("");
               }}
             >
               Change password

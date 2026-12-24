@@ -127,12 +127,35 @@
   font-size: 16px;
 }
 
-.passwordChange {
+.passwordField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-sm);
+  width: 100%;
   min-width: 0;
+  overflow-wrap: anywhere;
+
+  label {
+    display: grid;
+    gap: var(--spacing-sm);
+    color: #59585d;
+    font-size: 15px;
+  }
+
+  & + button {
+    align-self: flex-start;
+  }
 
   @media (width > 760px) {
     width: calc((100% - 28px) / 2);
   }
+}
+
+.forgotPassword {
+  justify-self: start;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  text-decoration: underline;
 }
 
 .actions {
@@ -144,6 +167,10 @@
     margin-left: auto;
     min-width: 164px;
   }
+}
+
+.content .password:has(.passwordField) {
+  padding-block: var(--spacing-lg);
 }
 
 .password {
