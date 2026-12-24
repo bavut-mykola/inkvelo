@@ -13,6 +13,7 @@ import { useAuthStore } from "../../stores/auth.store";
 import { nameSchema, emailSchema } from "./settingsSchema";
 
 import UserIcon from "../../components/userIcon/UserIcon";
+import { input } from "zod";
 
 const themes = [
   { name: "Light", preview: lightTheme },
@@ -30,6 +31,9 @@ function Settings() {
   const [emailPassword, setEmailPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const emailFieldsRef = useRef<HTMLDivElement>(null);
+
+  const [isPasswordChanging, setIsPasswordChanging] = useState<boolean>(false);
+  const [password, setPassword] = useState<string>("");
 
   const navigate = useNavigate();
 
@@ -301,8 +305,29 @@ function Settings() {
             <p>Manage your sign-in password.</p>
           </div>
           <div className={styles.actions}>
-            <span aria-hidden="true">••••••••••••</span>
-            <button type="button">Change password</button>
+            {isPasswordChanging ? (
+              <input
+                type="password"
+                className={styles.passwordChange}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                }}
+                onClick={(e) => {
+                  e.currentTarget.select();
+                }}
+              />
+            ) : (
+              <span aria-hidden="true">••••••••••••</span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsPasswordChanging(!isPasswordChanging);
+              }}
+            >
+              Change password
+            </button>
           </div>
         </section>
 

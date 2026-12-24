@@ -62,3 +62,8 @@ export const linkGoogleSchema = z.object({
   token: z.string().min(1),
   password: passwordSchema,
 });
+
+export const changePasswordSchema = z.object({
+  currentPassword: passwordSchema,
+  newPassword: passwordSchema,
+});

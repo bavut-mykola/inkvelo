@@ -8,6 +8,7 @@ import {
   handleConfirmEmailChange,
   handleRemoveAccount,
   handleUnlinkGoogleAccount,
+  handleChangePassword,
 } from "../controllers/accountSettings.controllers.js";
 
 export const accountRouter = Router();
@@ -23,11 +24,8 @@ accountRouter.post(
   requireAuth,
   handleRequestEmailChange,
 );
-accountRouter.post(
-  "/email/change/request",
-  requireAuth,
-  handleRequestEmailChange,
-);
+
 accountRouter.post("/email/change/confirm", handleConfirmEmailChange);
 accountRouter.delete("/delete", requireAuth, handleRemoveAccount);
 accountRouter.delete("/google/unlink", requireAuth, handleUnlinkGoogleAccount);
+accountRouter.patch("/password/change", requireAuth, handleChangePassword);

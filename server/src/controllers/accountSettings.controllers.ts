@@ -9,6 +9,7 @@ import {
   deleteAccountSchema,
   reauthChallengeSchema,
   unlinkGoogleSchema,
+  changePasswordSchema,
 } from "../schemas/auth.schema.js";
 import { startReauthChallenge } from "../services/reauth.service.js";
 import {
@@ -17,6 +18,7 @@ import {
 } from "../services/emailChange.service.js";
 import { removeAccount } from "../services/deleteAccount.service.js";
 import { unlinkGoogleAccount } from "../services/googleAuth.service.js";
+import { changePassword } from "../services/changePassword.service.js";
 
 // getting account and session IDs, validating and returning them
 function validateAccountAndSessionId(req: Request) {
@@ -145,6 +147,27 @@ export async function handleUnlinkGoogleAccount(req: Request, res: Response) {
     bodyData.data.password,
     result.sessionId,
   );
+
+  return res.status(204).end();
+}
+
+export async function handleChangePassword(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const pRes = changePasswordSchema.safeParse(req.body);
+
+  if (!pRes.success) {
+    throw new AppError("password is invalid or there's no password", 400);
+  }
+
+  await changePassword(
+    result.accountId,
+    pRes.data.currentPassword,
+    pRes.data.newPassword,
+    result.sessionId,
+  );
+
+  res.clearCookie("session_token");
 
   return res.status(204).end();
 }
