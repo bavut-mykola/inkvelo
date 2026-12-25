@@ -29,7 +29,7 @@
 
   p {
     margin-top: clamp(18px, 2vw, 28px);
-    color: #858585;
+    color: var(--color-text-secondary);
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     font-size: clamp(16px, 1.8vw, 26px);
     font-weight: var(--font-weight-regular);
@@ -46,11 +46,11 @@
   min-height: clamp(44px, 4.63vw, 70px);
   margin-top: clamp(48px, 5.7vw, 82px);
   padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-text-hover);
+  border: 1px solid var(--color-button-border);
   border-radius: var(--radius-12);
   background: var(--color-button-background);
   color: var(--color-button-text);
-  box-shadow: 0 3px 6px rgba(34, 34, 34, 0.16);
+  box-shadow: var(--shadow-workspace-button);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: clamp(12px, 1.2vw, 18px);
   font-weight: var(--font-weight-regular);
@@ -59,18 +59,19 @@
   img {
     flex-shrink: 0;
     width: clamp(16px, 1.46vw, 22px);
+    filter: var(--filter-button-icon);
   }
 
   &:hover {
     transform: translateY(-2px);
-    background: var(--color-text-heading);
+    background: var(--color-button-hover);
     box-shadow: var(--hover-shadow-button);
   }
 
   &:active,
   &.active {
     transform: scale(0.96);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 4px 8px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-button-active);
   }
 }
 
@@ -94,10 +95,6 @@
 
   p {
     margin-top: clamp(20px, 2.4vw, 36px);
-  }
-
-  button {
-    background: #252525;
   }
 }
 

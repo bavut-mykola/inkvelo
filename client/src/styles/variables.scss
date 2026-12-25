@@ -115,6 +115,10 @@
 
   --color-sidebar-divider: rgba(119, 119, 119, 0.16);
   --filter-icon-hover: brightness(0.3);
+
+  --color-button-hover: #000000;
+  --color-button-border: #444444;
+  --shadow-workspace-button: 0 3px 6px rgba(34, 34, 34, 0.16);
 }
 [data-theme="dark"] {
   --color-background: #17151d;
@@ -160,4 +164,19 @@
 
   --color-sidebar-divider: rgba(255, 255, 255, 0.12);
   --filter-icon-hover: brightness(1.4);
+
+  --color-button-background: #c4a7f2;
+  --color-button-text: #17151d;
+  --color-button-hover: #b497e5;
+  --color-button-border: #9e88c4;
+
+  --shadow-workspace-button: 0 3px 8px rgba(0, 0, 0, 0.35);
+
+  --hover-shadow-button:
+    0 6px 12px rgba(0, 0, 0, 0.4), inset 0 2px 6px rgba(0, 0, 0, 0.12);
+
+  --shadow-button-active:
+    0 2px 6px rgba(0, 0, 0, 0.3), inset 0 4px 8px rgba(0, 0, 0, 0.2);
+
+  --filter-button-icon: brightness(0);
 }

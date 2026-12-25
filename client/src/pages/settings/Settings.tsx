@@ -248,32 +248,8 @@ function Settings() {
   const theme = useThemeStore((state) => state.theme);
   const setTheme = useThemeStore((state) => state.setTheme);
 
-  const isSystemDark = window.matchMedia(
-    "(prefers-color-scheme: dark)",
-  ).matches;
-
-  const [systemTheme, setSystemTheme] = useState(
-    isSystemDark ? "dark" : "light",
-  );
-
-  const resolvedTheme = theme === "system" ? systemTheme : theme;
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    function handleThemeChange(e: MediaQueryListEvent) {
-      setSystemTheme(e.matches ? "dark" : "light");
-    }
-
-    mediaQuery.addEventListener("change", handleThemeChange);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleThemeChange);
-    };
-  }, []);
-
   return (
-    <main data-theme={resolvedTheme} className={styles.settings}>
+    <main className={styles.settings}>
       <Sidebar />
 
       <div className={styles.content}>

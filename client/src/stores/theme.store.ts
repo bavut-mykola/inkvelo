@@ -8,6 +8,7 @@ type ThemeStore = {
   setTheme: (theme: Theme) => void;
 };
 
+// saving selected theme to localStorage
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set) => ({
