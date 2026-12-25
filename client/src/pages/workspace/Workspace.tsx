@@ -8,6 +8,8 @@ import styles from "./workspace.module.scss";
 import Sidebar, { type WorkspaceView } from "../../components/sidebar/Sidebar";
 import { animateButton } from "../../utils/buttonAnimation";
 
+import Files from "./files/Files";
+
 const views = {
   files: {
     icon: filesIcon,
@@ -54,29 +56,29 @@ function Workspace() {
     <main className={styles.workspace}>
       <Sidebar activeView={activeView} />
 
-      <section
-        className={styles.content}
-        data-view={activeView}
-        aria-labelledby="workspace-heading"
-      >
-        <img className={styles.viewIcon} src={icon} alt="" />
-        <h1 id="workspace-heading">{title}</h1>
-        <p>{description}</p>
-        {action && (
-          <button
-            type="button"
-            className={styles.newFileButton}
-            onClick={
-              activeView === "files"
-                ? (e) => animateButton(e, styles.active)
-                : undefined
-            }
-          >
-            <img src={newItemIcon} alt="" />
-            {action}
-          </button>
-        )}
-      </section>
+      {activeView === "files" ? (
+        <Files />
+      ) : (
+        <section
+          className={styles.content}
+          data-view={activeView}
+          aria-labelledby="workspace-heading"
+        >
+          <img className={styles.viewIcon} src={icon} alt="" />
+          <h1 id="workspace-heading">{title}</h1>
+          <p>{description}</p>
+          {action && (
+            <button
+              type="button"
+              className={styles.newFileButton}
+              onClick={(e) => animateButton(e, styles.active)}
+            >
+              <img src={newItemIcon} alt="" />
+              {action}
+            </button>
+          )}
+        </section>
+      )}
     </main>
   );
 }

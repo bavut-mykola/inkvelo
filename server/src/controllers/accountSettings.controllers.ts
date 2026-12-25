@@ -21,7 +21,7 @@ import { unlinkGoogleAccount } from "../services/googleAuth.service.js";
 import { changePassword } from "../services/changePassword.service.js";
 
 // getting account and session IDs, validating and returning them
-function validateAccountAndSessionId(req: Request) {
+export function validateAccountAndSessionId(req: Request) {
   const accountId = req.accountId;
   const sessionId = req.sessionId;
 
