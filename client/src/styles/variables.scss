@@ -16,7 +16,10 @@
   --color-layer-background: #dfdfe7;
   --color-layer-content: #99999f;
   --color-decorative-circle: rgba(235, 196, 125, 0.8);
-
+  --color-border: #dad8de;
+  --color-section-divider: #e3e1e7;
+  --color-selected: #f6f1fc;
+  --gradient-sidebar: linear-gradient(167deg, #fffc, #eae2f6a6);
   --font-family: "Manrope", sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -100,6 +103,18 @@
   --navbar-height: 80px;
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
+
+  --shadow-sidebar: 0 6px 24px #00000012, inset 0 2px 8px #fff9;
+
+  --gradient-nav-selected: linear-gradient(90deg, #ede5f8, #ded1f0);
+
+  --color-nav-selected-text: #222222;
+
+  --color-nav-hover: #eee4f6;
+  --gradient-nav-selected-hover: linear-gradient(90deg, #e8dcf2, #d5c5e8);
+
+  --color-sidebar-divider: rgba(119, 119, 119, 0.16);
+  --filter-icon-hover: brightness(0.3);
 }
 [data-theme="dark"] {
   --color-background: #17151d;
@@ -117,7 +132,11 @@
   --color-button-background: #c4a7f2;
   --color-button-text: #17151d;
 
+  --color-section-divider: #51465f;
+
   --gradient-card: linear-gradient(93.57deg, #231f2d 0%, #302a3a 100%);
+
+  --gradient-sidebar: linear-gradient(167deg, #231f2d, #30283d);
 
   --gradient-footer: linear-gradient(
     90deg,
@@ -129,4 +148,16 @@
 
   --shadow-footer:
     0 12px 40px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.05);
+
+  --shadow-sidebar: 0 6px 24px #00000040, inset 0 2px 8px #ffffff0d;
+
+  --gradient-nav-selected: linear-gradient(90deg, #e8def5, #d5c5e8);
+
+  --color-nav-selected-text: #222222;
+
+  --color-nav-hover: #3b3348;
+  --gradient-nav-selected-hover: linear-gradient(90deg, #ddd0ee, #c9b6e2);
+
+  --color-sidebar-divider: rgba(255, 255, 255, 0.12);
+  --filter-icon-hover: brightness(1.4);
 }

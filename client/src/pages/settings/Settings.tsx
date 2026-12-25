@@ -12,16 +12,25 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
 import { nameSchema, emailSchema, passwordSchema } from "./settingsSchema";
 
+import { useThemeStore } from "../../stores/theme.store";
+import type { Theme } from "../../stores/theme.store";
+
 import UserIcon from "../../components/userIcon/UserIcon";
 
 const incorrectCurrentPassword = "Current password is incorrect.";
 const emailPasswordRequired =
   "Enter your current password to change your email address.";
 
-const themes = [
-  { name: "Light", preview: lightTheme },
-  { name: "Dark", preview: darkTheme },
-  { name: "System", preview: systemTheme },
+type ThemeOption = {
+  name: string;
+  preview: string;
+  value: Theme;
+};
+
+const themes: ThemeOption[] = [
+  { name: "Light", preview: lightTheme, value: "light" },
+  { name: "Dark", preview: darkTheme, value: "dark" },
+  { name: "System", preview: systemTheme, value: "system" },
 ];
 
 function Settings() {
@@ -54,12 +63,14 @@ function Settings() {
   const [name, setName] = useState<string>(userName);
   const [email, setEmail] = useState<string>(userEmail);
   const emailPasswordError =
-    emailError === emailPasswordRequired || emailError === incorrectCurrentPassword
+    emailError === emailPasswordRequired ||
+    emailError === incorrectCurrentPassword
       ? emailError
       : "";
   const nameFieldError = errors.find(
     (message) =>
-      message === "Invalid display name." || message === "Failed to change name",
+      message === "Invalid display name." ||
+      message === "Failed to change name",
   );
   const emailFieldError = emailPasswordError ? "" : emailError;
 
@@ -125,7 +136,7 @@ function Settings() {
         setEmailError("Invalid email address.");
         return;
       }
-      if (password && !passwordResult.success) {
+      if (isPasswordChanging && !passwordResult.success) {
         setPasswordError(
           passwordResult.error.issues[0]?.message ?? "Invalid password.",
         );
@@ -203,9 +214,7 @@ function Settings() {
         }
       }
 
-      const responses = [
-        { res: nameReq, message: "Failed to change name" },
-      ];
+      const responses = [{ res: nameReq, message: "Failed to change name" }];
 
       const newErrors = [];
 
@@ -236,8 +245,35 @@ function Settings() {
     }
   }
 
+  const theme = useThemeStore((state) => state.theme);
+  const setTheme = useThemeStore((state) => state.setTheme);
+
+  const isSystemDark = window.matchMedia(
+    "(prefers-color-scheme: dark)",
+  ).matches;
+
+  const [systemTheme, setSystemTheme] = useState(
+    isSystemDark ? "dark" : "light",
+  );
+
+  const resolvedTheme = theme === "system" ? systemTheme : theme;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function handleThemeChange(e: MediaQueryListEvent) {
+      setSystemTheme(e.matches ? "dark" : "light");
+    }
+
+    mediaQuery.addEventListener("change", handleThemeChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleThemeChange);
+    };
+  }, []);
+
   return (
-    <main className={styles.settings}>
+    <main data-theme={resolvedTheme} className={styles.settings}>
       <Sidebar />
 
       <div className={styles.content}>
@@ -287,7 +323,9 @@ function Settings() {
                     onChange={(e) => {
                       setName(e.target.value);
                       setErrors((messages) =>
-                        messages.filter((message) => message !== nameFieldError),
+                        messages.filter(
+                          (message) => message !== nameFieldError,
+                        ),
                       );
                     }}
                   />
@@ -431,6 +469,7 @@ function Settings() {
                     onChange={(e) => {
                       setPassword(e.target.value);
                       setPasswordError("");
+                      setCurPassError("");
                     }}
                   />
                 </label>
@@ -467,11 +506,18 @@ function Settings() {
             <p>Choose a workspace theme.</p>
           </div>
           <div className={styles.themes}>
-            {themes.map(({ name, preview }) => (
-              <button key={name} type="button" aria-pressed={name === "System"}>
+            {themes.map(({ name, preview, value }) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={value === theme}
+                onClick={() => {
+                  setTheme(value);
+                }}
+              >
                 <img src={preview} alt="" />
                 <span>
-                  <img src={name === "System" ? selectedRadio : radio} alt="" />
+                  <img src={value === theme ? selectedRadio : radio} alt="" />
                   {name}
                 </span>
               </button>

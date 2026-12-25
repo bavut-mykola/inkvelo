@@ -63,7 +63,15 @@ export const linkGoogleSchema = z.object({
   password: passwordSchema,
 });
 
+const currentPasswordSchema = z
+  .string()
+  .min(1)
+  .refine(
+    (password) => Buffer.byteLength(password) <= 72,
+    "Password must not exceed 72 bytes",
+  );
+
 export const changePasswordSchema = z.object({
-  currentPassword: passwordSchema,
+  currentPassword: currentPasswordSchema,
   newPassword: passwordSchema,
 });
