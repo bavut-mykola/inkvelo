@@ -18,13 +18,13 @@ function Navbar() {
       </div>
 
       <nav className={styles.navLinks}>
-        <a href="" className={styles.navLink}>
+        <a href="/features" className={styles.navLink}>
           features
         </a>
-        <a href="" className={styles.navLink}>
+        <a href="/editor" className={styles.navLink}>
           showcase
         </a>
-        <a href="" className={styles.navLink}>
+        <a href="/showcase" className={styles.navLink}>
           resources
         </a>
       </nav>
