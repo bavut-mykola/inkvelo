@@ -1,15 +1,44 @@
 import { pool } from "../config/db.js";
 
-// creating new file in database
-export async function addFile(accountId: string) {
+export async function getFileNames(accountId: string) {
   const result = await pool.query(
     `
-        INSERT INTO files (account_id)
-        VALUES ($1)
-        RETURNING *
+      SELECT name FROM files
+      WHERE account_id = $1
+      AND deleted_at IS NULL
     `,
     [accountId],
   );
 
+  const nameResult = result.rows.map((n) => n.name);
+
+  return nameResult;
+}
+
+// creating new file in database
+export async function addFile(accountId: string, name: string) {
+  const result = await pool.query(
+    `
+        INSERT INTO files (account_id, name)
+        VALUES ($1, $2)
+        RETURNING *
+    `,
+    [accountId, name],
+  );
+
   return result.rows[0];
+}
+
+// getting all user's files
+export async function getFiles(accountId: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM files
+      WHERE deleted_at IS NULL
+      AND account_id = $1
+    `,
+    [accountId],
+  );
+
+  return result.rows;
 }
