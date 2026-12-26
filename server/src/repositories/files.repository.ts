@@ -1,4 +1,5 @@
 import { pool } from "../config/db.js";
+import { AppError } from "../utils/AppError.js";
 
 export async function getFileNames(accountId: string) {
   const result = await pool.query(
@@ -39,6 +40,30 @@ export async function getFiles(accountId: string) {
     `,
     [accountId],
   );
+
+  return result.rows;
+}
+
+export async function renameFile(
+  accountId: string,
+  name: string,
+  fileId: string,
+) {
+  const result = await pool.query(
+    `
+      UPDATE files
+      SET name = $1, updated_at = NOW()
+      WHERE account_id = $2
+      AND id = $3
+      AND deleted_at IS NULL
+      RETURNING *
+    `,
+    [name, accountId, fileId],
+  );
+
+  if (result.rowCount === 0) {
+    return null;
+  }
 
   return result.rows;
 }

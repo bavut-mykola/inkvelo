@@ -121,6 +121,9 @@
   --shadow-workspace-button: 0 3px 6px rgba(34, 34, 34, 0.16);
 
   --shadow-file-card-hover: 0 6px 18px rgba(0, 0, 0, 0.09);
+
+  --color-danger: #d65c5c;
+  --color-danger-hover: #d65c5c12;
 }
 [data-theme="dark"] {
   --color-background: #17151d;
@@ -184,4 +187,7 @@
 
   --shadow-file-card-hover: 0 6px 18px rgba(0, 0, 0, 0.3);
   --color-layer-background: #352f40;
+
+  --color-danger: #f08080;
+  --color-danger-hover: #f080801a;
 }

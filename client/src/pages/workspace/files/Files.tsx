@@ -10,7 +10,10 @@ import checkIcon from "../../../assets/icons/check-icon.svg";
 import gridIcon from "../../../assets/icons/grid-icon.svg";
 import listIcon from "../../../assets/icons/list-icon.svg";
 
-type FileData = {
+import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
+import RenameModal from "../../../components/modal/RenameModal";
+
+export type FileData = {
   id: string;
   account_id: string;
   folder_id: string | null;
@@ -20,6 +23,17 @@ type FileData = {
   updated_at: string;
   last_opened_at: string | null;
   deleted_at: string | null;
+};
+
+type ContextMenuData = {
+  fileId: string;
+  x: number;
+  y: number;
+};
+
+type RenamingFileData = {
+  id: string;
+  name: string;
 };
 
 function Files() {
@@ -77,6 +91,52 @@ function Files() {
     { value: "newest", label: "Newest first" },
     { value: "oldest", label: "Oldest first" },
   ];
+
+  const [contextMenu, setContextMenu] = useState<null | ContextMenuData>(null);
+
+  function openContextMenu(e: React.MouseEvent, fileId: string) {
+    e.preventDefault();
+
+    setContextMenu({ fileId: fileId, x: e.clientX, y: e.clientY });
+  }
+
+  function closeContextMenu() {
+    setContextMenu(null);
+  }
+
+  useEffect(() => {
+    if (contextMenu !== null) {
+      document.addEventListener("click", closeContextMenu);
+
+      return () => {
+        document.removeEventListener("click", closeContextMenu);
+      };
+    }
+  }, [contextMenu]);
+
+  const [renamingFile, setRenamingFile] = useState<RenamingFileData | null>(
+    null,
+  );
+
+  function openRenameModal() {
+    if (contextMenu === null) return;
+
+    const file = files.find((f) => f.id === contextMenu.fileId);
+
+    if (!file) return;
+
+    setRenamingFile({ id: file.id, name: file.name });
+
+    closeContextMenu();
+  }
+
+  function updateFile(updatedFile: FileData) {
+    setFiles((prevFiles) =>
+      prevFiles.map((file) =>
+        file.id === updatedFile.id ? updatedFile : file,
+      ),
+    );
+  }
 
   return files.length === 0 ? (
     <section
@@ -199,7 +259,13 @@ function Files() {
 
         <div className={styles.filesGrid}>
           {files.map((file) => (
-            <article key={file.id} className={styles.fileCard}>
+            <article
+              key={file.id}
+              className={styles.fileCard}
+              onContextMenu={(e) => {
+                openContextMenu(e, file.id);
+              }}
+            >
               <div className={styles.filePreview}></div>
 
               <div className={styles.fileInfo}>
@@ -216,6 +282,10 @@ function Files() {
                   type="button"
                   className={styles.fileMenuButton}
                   aria-label={`Options for ${file.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openContextMenu(e, file.id);
+                  }}
                 >
                   •••
                 </button>
@@ -224,6 +294,24 @@ function Files() {
           ))}
         </div>
       </section>
+      {contextMenu !== null && (
+        <FileContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onOpen={() => {}}
+          onRename={openRenameModal}
+          onDuplicate={() => {}}
+          onDelete={() => {}}
+        />
+      )}
+      {renamingFile !== null && (
+        <RenameModal
+          fileName={renamingFile.name}
+          fileId={renamingFile.id}
+          onRename={updateFile}
+          onClose={() => setRenamingFile(null)}
+        />
+      )}
     </section>
   );
 }
