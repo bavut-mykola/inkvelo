@@ -138,6 +138,62 @@ function Files() {
     );
   }
 
+  function closeSort(e: MouseEvent) {
+    const container = document.querySelector(`.${styles.sortDropdown}`);
+
+    if (
+      container &&
+      e.target instanceof Node &&
+      !container.contains(e.target)
+    ) {
+      setIsSortOpen(false);
+    }
+  }
+
+  useEffect(() => {
+    if (isSortOpen) {
+      document.addEventListener("click", closeSort);
+    }
+
+    return () => {
+      document.removeEventListener("click", closeSort);
+    };
+  }, [isSortOpen]);
+
+  function doSorting(files: FileData[], sortMethod: string) {
+    let sortedFiles;
+    const filesCopy = [...files];
+
+    sortMethod === "oldest"
+      ? (sortedFiles = filesCopy.sort(
+          (a, b) =>
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+        ))
+      : sortMethod === "newest"
+        ? (sortedFiles = filesCopy.sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime(),
+          ))
+        : sortMethod === "last_opened_at"
+          ? (sortedFiles = filesCopy.sort(
+              (a, b) =>
+                new Date(b.last_opened_at ?? 0).getTime() -
+                new Date(a.last_opened_at ?? 0).getTime(),
+            ))
+          : sortMethod === "updated_at"
+            ? (sortedFiles = filesCopy.sort(
+                (a, b) =>
+                  new Date(b.updated_at).getTime() -
+                  new Date(a.updated_at).getTime(),
+              ))
+            : (sortedFiles = filesCopy);
+
+    return sortedFiles;
+  }
+
+  const sortedFiles = doSorting(files, sortBy);
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
@@ -258,7 +314,7 @@ function Files() {
         <h2>Design files</h2>
 
         <div className={styles.filesGrid}>
-          {files.map((file) => (
+          {sortedFiles.map((file) => (
             <article
               key={file.id}
               className={styles.fileCard}
