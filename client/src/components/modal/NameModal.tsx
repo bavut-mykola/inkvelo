@@ -1,22 +1,32 @@
 import { useState } from "react";
-import type { FileData } from "../../pages/workspace/files/Files";
 import styles from "./renameModal.module.scss";
 
-type RenameModalProps = {
-  fileName: string;
-  fileId: string;
-  onRename: (file: FileData) => void;
+type NameModalProps = {
+  title: string;
+  description: string;
+  buttonText: string;
+  label: string;
+  initialName: string;
+  onSubmit: (name: string) => Promise<void>;
   onClose: () => void;
 };
 
-function RenameModal({ fileName, fileId, onRename, onClose }: RenameModalProps) {
-  const [name, setName] = useState<string>(fileName);
+function NameModal({
+  title,
+  description,
+  buttonText,
+  label,
+  initialName,
+  onSubmit,
+  onClose,
+}: NameModalProps) {
+  const [name, setName] = useState<string>(initialName);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string>("");
 
-  async function renameFile() {
+  async function handleSubmit() {
     const trimmedName = name.trim();
-    if (isSaving || trimmedName === fileName) return;
+    if (isSaving || trimmedName === initialName) return;
 
     if (!trimmedName || trimmedName.length > 255) {
       setError("Name must be between 1 and 255 characters.");
@@ -27,28 +37,10 @@ function RenameModal({ fileName, fileId, onRename, onClose }: RenameModalProps) 
     setError("");
 
     try {
-      const req = await fetch(`/api/workspace/files/rename`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ fileId, name: trimmedName }),
-      });
-
-      if (!req.ok) {
-        throw new Error("failed to rename file");
-      }
-
-      const [updatedFile] = await req.json();
-      if (updatedFile?.id !== fileId) {
-        throw new Error("failed to rename file");
-      }
-
-      onRename(updatedFile);
+      await onSubmit(trimmedName);
       onClose();
     } catch {
-      setError("failed to rename file");
+      setError("Failed to save changes");
     } finally {
       setIsSaving(false);
     }
@@ -60,14 +52,14 @@ function RenameModal({ fileName, fileId, onRename, onClose }: RenameModalProps) 
         className={styles.modal}
         onSubmit={(e) => {
           e.preventDefault();
-          renameFile();
+          handleSubmit();
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape" && !isSaving) onClose();
         }}
       >
         <div className={styles.header}>
-          <h2>Rename</h2>
+          <h2>{title}</h2>
 
           <button
             type="button"
@@ -80,10 +72,10 @@ function RenameModal({ fileName, fileId, onRename, onClose }: RenameModalProps) 
           </button>
         </div>
 
-        <p className={styles.description}>Enter a new name below.</p>
+        <p className={styles.description}>{description}</p>
 
         <div className={styles.field}>
-          <label htmlFor="renameInput">{fileName}</label>
+          <label htmlFor="renameInput">{label}</label>
 
           <input
             type="text"
@@ -113,9 +105,9 @@ function RenameModal({ fileName, fileId, onRename, onClose }: RenameModalProps) 
           <button
             type="submit"
             className={styles.saveButton}
-            disabled={isSaving || name.trim() === fileName}
+            disabled={isSaving || name.trim() === initialName}
           >
-            Save changes
+            {buttonText}
           </button>
         </div>
       </form>
@@ -123,4 +115,4 @@ function RenameModal({ fileName, fileId, onRename, onClose }: RenameModalProps) 
   );
 }
 
-export default RenameModal;
+export default NameModal;

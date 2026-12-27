@@ -11,7 +11,7 @@ import gridIcon from "../../../assets/icons/grid-icon.svg";
 import listIcon from "../../../assets/icons/list-icon.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
-import RenameModal from "../../../components/modal/RenameModal";
+import NameModal from "../../../components/modal/NameModal";
 
 export type FileData = {
   id: string;
@@ -142,6 +142,33 @@ function Files() {
         file.id === updatedFile.id ? updatedFile : file,
       ),
     );
+  }
+
+  async function renameFile(name: string) {
+    if (renamingFile === null) {
+      throw new Error("No file selected for renaming");
+    }
+
+    const req = await fetch(`/api/workspace/files/rename`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ fileId: renamingFile.id, name }),
+    });
+
+    if (!req.ok) {
+      throw new Error("Failed to rename file");
+    }
+
+    const [updatedFile] = await req.json();
+
+    if (updatedFile?.id !== renamingFile.id) {
+      throw new Error("Failed to rename file");
+    }
+
+    updateFile(updatedFile);
   }
 
   function closeSort(e: MouseEvent) {
@@ -426,10 +453,13 @@ function Files() {
         />
       )}
       {renamingFile !== null && (
-        <RenameModal
-          fileName={renamingFile.name}
-          fileId={renamingFile.id}
-          onRename={updateFile}
+        <NameModal
+          title="Rename"
+          description="Enter a new name below."
+          buttonText="Save changes"
+          label={renamingFile.name}
+          initialName={renamingFile.name}
+          onSubmit={renameFile}
           onClose={() => setRenamingFile(null)}
         />
       )}
