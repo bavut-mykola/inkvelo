@@ -39,6 +39,12 @@ export async function renameUserFile(
   name: string,
   fileId: string,
 ) {
+  const nameResult = await findFileByName(accountId, name);
+
+  if (nameResult && nameResult.id !== fileId) {
+    throw new AppError("file with this name already exists", 409);
+  }
+
   const result = await renameFile(accountId, name, fileId);
 
   if (result === null) {
