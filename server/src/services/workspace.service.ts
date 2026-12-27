@@ -1,9 +1,11 @@
 import {
   addFile,
+  addFolder,
+  findFolderByName,
   getFileNames,
   getFiles,
   renameFile,
-} from "../repositories/files.repository.js";
+} from "../repositories/workspace.repository.js";
 import { AppError } from "../utils/AppError.js";
 
 export async function createFile(accountId: string) {
@@ -38,6 +40,18 @@ export async function renameUserFile(
   if (result === null) {
     throw new AppError("File not found", 404);
   }
+
+  return result;
+}
+
+export async function createFolder(accountId: string, name: string) {
+  const nameResult = await findFolderByName(accountId, name);
+
+  if (nameResult !== null) {
+    throw new AppError("folder with this name already exists", 409);
+  }
+
+  const result = await addFolder(accountId, name);
 
   return result;
 }

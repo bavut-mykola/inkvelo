@@ -2,10 +2,14 @@ import type { Request, Response } from "express";
 import { validateAccountAndSessionId } from "./accountSettings.controllers.js";
 import {
   createFile,
+  createFolder,
   getUserFiles,
   renameUserFile,
-} from "../services/files.service.js";
-import { renameFileSchema } from "../schemas/workspace.schemas.js";
+} from "../services/workspace.service.js";
+import {
+  createFolderSchema,
+  renameFileSchema,
+} from "../schemas/workspace.schemas.js";
 import { AppError } from "../utils/AppError.js";
 
 export async function handleCreateFile(req: Request, res: Response) {
@@ -40,4 +44,21 @@ export async function handleRenameFile(req: Request, res: Response) {
   );
 
   return res.status(200).json(renameResult);
+}
+
+export async function handleCreateFolder(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const nameResult = createFolderSchema.safeParse(req.body);
+
+  if (!nameResult.success) {
+    throw new AppError("invalid folder name", 400);
+  }
+
+  const folderResult = await createFolder(
+    result.accountId,
+    nameResult.data.name,
+  );
+
+  return res.status(201).json(folderResult);
 }

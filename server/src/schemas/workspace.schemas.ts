@@ -4,3 +4,7 @@ export const renameFileSchema = z.object({
   fileId: z.uuid(),
   name: z.string().trim().min(1).max(255),
 });
+
+export const createFolderSchema = z.object({
+  name: z.string().trim().min(1, "Folder name is required"),
+});

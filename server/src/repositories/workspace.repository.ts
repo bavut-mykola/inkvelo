@@ -67,3 +67,34 @@ export async function renameFile(
 
   return result.rows;
 }
+
+export async function addFolder(accountId: string, name: string) {
+  const result = await pool.query(
+    `
+      INSERT INTO folders (account_id, name)
+      VALUES ($1, $2)
+      RETURNING *
+    `,
+    [accountId, name],
+  );
+
+  return result.rows[0];
+}
+
+export async function findFolderByName(accountId: string, name: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM folders
+      WHERE account_id = $1
+      AND LOWER(TRIM(name)) = LOWER(TRIM($2))
+      AND deleted_at IS NULL
+    `,
+    [accountId, name],
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0];
+}

@@ -5,6 +5,7 @@ import {
   handleCreateFile,
   handleGetFiles,
   handleRenameFile,
+  handleCreateFolder,
 } from "../controllers/workspace.controllers.js";
 
 export const workspaceRouter = Router();
@@ -12,4 +13,4 @@ export const workspaceRouter = Router();
 workspaceRouter.post("/files", requireAuth, handleCreateFile);
 workspaceRouter.get("/files", requireAuth, handleGetFiles);
 workspaceRouter.patch("/files/rename", requireAuth, handleRenameFile);
-workspaceRouter.patch("/files/rename", requireAuth, handleRenameFile);
+workspaceRouter.post("/folders", requireAuth, handleCreateFolder);
