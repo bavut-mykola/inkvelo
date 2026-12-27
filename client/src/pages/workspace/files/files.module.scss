@@ -339,3 +339,65 @@
     color: var(--color-text-primary);
   }
 }
+
+.filesList {
+  --list-columns: 44px minmax(0, 1fr) 160px 100px 28px;
+
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  background: var(--color-surface);
+}
+
+.filesListHeader,
+.fileListRow {
+  display: grid;
+  grid-template-columns: var(--list-columns);
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: 0 var(--spacing-md);
+}
+
+.filesListHeader {
+  min-height: 44px;
+  background: var(--color-layer-background);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+}
+
+.fileListRow {
+  min-height: 64px;
+  border-top: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+
+  &:hover {
+    background: var(--color-nav-hover);
+  }
+}
+
+.fileListPreview {
+  width: 44px;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  background: var(--color-layer-background);
+}
+
+.fileListName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileListEdited,
+.fileListSize {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}

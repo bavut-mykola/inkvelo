@@ -194,6 +194,8 @@ function Files() {
 
   const sortedFiles = doSorting(files, sortBy);
 
+  const [isGrid, setIsGrid] = useState<boolean>(true);
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
@@ -291,13 +293,27 @@ function Files() {
           <div className={styles.viewSwitcher}>
             <button
               type="button"
-              className={styles.selected}
+              className={isGrid ? styles.selected : ""}
               aria-label="Grid view"
+              onClick={() => {
+                if (!isGrid) {
+                  setIsGrid(true);
+                }
+              }}
             >
               <img src={gridIcon} alt="" />
             </button>
 
-            <button type="button" aria-label="List view">
+            <button
+              type="button"
+              className={!isGrid ? styles.selected : ""}
+              aria-label="List view"
+              onClick={() => {
+                if (isGrid) {
+                  setIsGrid(false);
+                }
+              }}
+            >
               <img src={listIcon} alt="" />
             </button>
           </div>
@@ -312,27 +328,70 @@ function Files() {
 
       <section className={styles.designFilesSection}>
         <h2>Design files</h2>
+        {isGrid ? (
+          <div className={styles.filesGrid}>
+            {sortedFiles.map((file) => (
+              <article
+                key={file.id}
+                className={styles.fileCard}
+                onContextMenu={(e) => {
+                  openContextMenu(e, file.id);
+                }}
+              >
+                <div className={styles.filePreview}></div>
 
-        <div className={styles.filesGrid}>
-          {sortedFiles.map((file) => (
-            <article
-              key={file.id}
-              className={styles.fileCard}
-              onContextMenu={(e) => {
-                openContextMenu(e, file.id);
-              }}
-            >
-              <div className={styles.filePreview}></div>
+                <div className={styles.fileInfo}>
+                  <div>
+                    <h3>{file.name}</h3>
 
-              <div className={styles.fileInfo}>
-                <div>
-                  <h3>{file.name}</h3>
+                    <p>
+                      Edited{" "}
+                      {new Date(file.updated_at).toLocaleDateString("en-US")}
+                    </p>
+                  </div>
 
-                  <p>
-                    Edited{" "}
-                    {new Date(file.updated_at).toLocaleDateString("en-US")}
-                  </p>
+                  <button
+                    type="button"
+                    className={styles.fileMenuButton}
+                    aria-label={`Options for ${file.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openContextMenu(e, file.id);
+                    }}
+                  >
+                    •••
+                  </button>
                 </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className={styles.filesList}>
+            <div className={styles.filesListHeader}>
+              <span></span>
+              <span>Name</span>
+              <span>Edited</span>
+              <span>Size</span>
+              <span></span>
+            </div>
+
+            {sortedFiles.map((file) => (
+              <article
+                key={file.id}
+                className={styles.fileListRow}
+                onContextMenu={(e) => {
+                  openContextMenu(e, file.id);
+                }}
+              >
+                <div className={styles.fileListPreview}></div>
+
+                <h3 className={styles.fileListName}>{file.name}</h3>
+
+                <p className={styles.fileListEdited}>
+                  {new Date(file.updated_at).toLocaleDateString("en-US")}
+                </p>
+
+                <span className={styles.fileListSize}>—</span>
 
                 <button
                   type="button"
@@ -345,10 +404,10 @@ function Files() {
                 >
                   •••
                 </button>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
       {contextMenu !== null && (
         <FileContextMenu
