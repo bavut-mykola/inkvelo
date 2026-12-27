@@ -39,8 +39,12 @@ function NameModal({
     try {
       await onSubmit(trimmedName);
       onClose();
-    } catch {
-      setError("Failed to save changes");
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Failed to save changes");
+      }
     } finally {
       setIsSaving(false);
     }

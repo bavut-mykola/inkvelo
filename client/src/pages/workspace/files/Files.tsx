@@ -46,6 +46,7 @@ function Files() {
   const [files, setFiles] = useState<FileData[]>([]);
 
   async function createFile() {
+    setError("");
     try {
       const req = await fetch(`/api/workspace/files`, {
         method: "POST",
@@ -66,6 +67,7 @@ function Files() {
   }
 
   async function getFiles() {
+    setError("");
     try {
       const req = await fetch(`/api/workspace/files`, {
         credentials: "include",
@@ -168,6 +170,10 @@ function Files() {
     });
 
     if (!req.ok) {
+      if (req.status === 409) {
+        throw new Error("File with this name already exists");
+      }
+
       throw new Error("Failed to rename file");
     }
 
@@ -241,6 +247,7 @@ function Files() {
   const folders = useFoldersStore((state) => state.folders);
 
   async function duplicate(fileId: string) {
+    setError("");
     try {
       const req = await fetch(`/api/workspace/files/duplicate`, {
         method: "POST",

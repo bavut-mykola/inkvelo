@@ -123,6 +123,10 @@
       color: var(--color-text-secondary);
     }
   }
+
+  [role="alert"] {
+    color: var(--color-danger);
+  }
 }
 
 .actions {
