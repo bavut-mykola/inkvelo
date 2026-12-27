@@ -240,6 +240,29 @@ function Files() {
 
   const folders = useFoldersStore((state) => state.folders);
 
+  async function duplicate(fileId: string) {
+    try {
+      const req = await fetch(`/api/workspace/files/duplicate`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ fileId: fileId }),
+      });
+
+      if (!req.ok) {
+        throw new Error("failed to duplicate file");
+      }
+
+      const duplicateResult = await req.json();
+
+      setFiles([...files, duplicateResult]);
+    } catch (error) {
+      setError("failed to duplicate file");
+    }
+  }
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
@@ -479,7 +502,9 @@ function Files() {
           y={contextMenu.y}
           onOpen={() => {}}
           onRename={openRenameModal}
-          onDuplicate={() => {}}
+          onDuplicate={() => {
+            duplicate(contextMenu.fileId);
+          }}
           onDelete={() => {}}
         />
       )}
