@@ -13,6 +13,7 @@ export type FolderData = {
 type FoldersStore = {
   folders: FolderData[];
   addFolder: (folder: FolderData) => void;
+  setFolders: (folders: FolderData[]) => void;
 };
 
 export const useFoldersStore = create<FoldersStore>((set) => ({
@@ -21,4 +22,5 @@ export const useFoldersStore = create<FoldersStore>((set) => ({
     set((state) => ({
       folders: [...state.folders, folder],
     })),
+  setFolders: (folders) => set({ folders }),
 }));

@@ -9,9 +9,13 @@ import { useState, useEffect } from "react";
 import checkIcon from "../../../assets/icons/check-icon.svg";
 import gridIcon from "../../../assets/icons/grid-icon.svg";
 import listIcon from "../../../assets/icons/list-icon.svg";
+import folderIcon from "../../../assets/icons/folder-icon-folders.svg";
+import moreIcon from "../../../assets/icons/more-icon.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
 import NameModal from "../../../components/modal/NameModal";
+
+import { useFoldersStore } from "../../../stores/folders.store";
 
 export type FileData = {
   id: string;
@@ -98,12 +102,17 @@ function Files() {
     e.preventDefault();
 
     let x = e.clientX;
+    let y = e.clientY;
 
     if (!isGrid || (index + 1) % 4 === 0) {
       x = e.clientX - 220;
     }
 
-    setContextMenu({ fileId: fileId, x: x, y: e.clientY });
+    if (window.innerHeight - e.clientY < 220) {
+      y = e.clientY - 220;
+    }
+
+    setContextMenu({ fileId: fileId, x: x, y: y });
   }
 
   function closeContextMenu() {
@@ -228,6 +237,8 @@ function Files() {
   const sortedFiles = doSorting(files, sortBy);
 
   const [isGrid, setIsGrid] = useState<boolean>(true);
+
+  const folders = useFoldersStore((state) => state.folders);
 
   return files.length === 0 ? (
     <section
@@ -357,6 +368,26 @@ function Files() {
         <h2>Folders</h2>
 
         <div className={styles.foldersGrid}></div>
+        <div className={styles.foldersGrid}>
+          {folders.map((folder) => {
+            const fileCount = files.filter(
+              (file) => file.folder_id === folder.id,
+            ).length;
+
+            return (
+              <article key={folder.id} className={styles.folderCard}>
+                <div className={styles.folderHeader}>
+                  <img src={folderIcon} alt="" />
+                  <img src={moreIcon} alt="" />
+                </div>
+                <h3>{folder.name}</h3>
+                <p>
+                  {fileCount} {fileCount === 1 ? "file" : "files"}
+                </p>
+              </article>
+            );
+          })}
+        </div>
       </section>
 
       <section className={styles.designFilesSection}>

@@ -4,6 +4,7 @@ import {
   findFolderByName,
   getFileNames,
   getFiles,
+  getFolders,
   renameFile,
 } from "../repositories/workspace.repository.js";
 import { AppError } from "../utils/AppError.js";
@@ -52,6 +53,12 @@ export async function createFolder(accountId: string, name: string) {
   }
 
   const result = await addFolder(accountId, name);
+
+  return result;
+}
+
+export async function loadFolders(accountId: string) {
+  const result = await getFolders(accountId);
 
   return result;
 }

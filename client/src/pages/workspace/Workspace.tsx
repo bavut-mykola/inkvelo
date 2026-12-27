@@ -7,8 +7,10 @@ import newItemIcon from "../../assets/icons/new-item-icon.svg";
 import styles from "./workspace.module.scss";
 import Sidebar, { type WorkspaceView } from "../../components/sidebar/Sidebar";
 import { animateButton } from "../../utils/buttonAnimation";
+import { useFoldersStore } from "../../stores/folders.store";
 
 import Files from "./files/Files";
+import { useEffect, useState } from "react";
 
 const views = {
   files: {
@@ -51,6 +53,32 @@ function Workspace() {
   }
 
   const { icon, title, description, action } = views[activeView];
+
+  const [error, setError] = useState<string>("");
+
+  const setFolders = useFoldersStore((state) => state.setFolders);
+
+  async function loadFolders() {
+    try {
+      const req = await fetch(`/api/workspace/folders`, {
+        credentials: "include",
+      });
+
+      if (!req.ok) {
+        throw new Error("failed to load folders");
+      }
+
+      const result = await req.json();
+
+      setFolders(result);
+    } catch (error) {
+      setError("Failed to load folders");
+    }
+  }
+
+  useEffect(() => {
+    loadFolders();
+  }, []);
 
   return (
     <main className={styles.workspace}>

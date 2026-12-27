@@ -4,6 +4,7 @@ import {
   createFile,
   createFolder,
   getUserFiles,
+  loadFolders,
   renameUserFile,
 } from "../services/workspace.service.js";
 import {
@@ -61,4 +62,12 @@ export async function handleCreateFolder(req: Request, res: Response) {
   );
 
   return res.status(201).json(folderResult);
+}
+
+export async function handleLoadFolders(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const foldersResult = await loadFolders(result.accountId);
+
+  return res.status(200).json(foldersResult);
 }

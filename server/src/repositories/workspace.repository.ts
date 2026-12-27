@@ -98,3 +98,16 @@ export async function findFolderByName(accountId: string, name: string) {
 
   return result.rows[0];
 }
+
+export async function getFolders(accountId: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM folders
+      WHERE account_id = $1
+      AND deleted_at IS NULL
+    `,
+    [accountId],
+  );
+
+  return result.rows;
+}

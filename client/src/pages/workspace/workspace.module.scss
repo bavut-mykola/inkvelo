@@ -114,6 +114,20 @@
   }
 }
 
+@media (width > 600px) {
+  .workspace:has(> section:not(.content)) > aside {
+    position: sticky;
+    top: 25px;
+    align-self: flex-start;
+    min-height: calc(100svh - 48px - var(--spacing-2xl));
+    margin-bottom: var(--spacing-2xl);
+
+    > section {
+      margin-bottom: var(--spacing-md);
+    }
+  }
+}
+
 @media (max-width: 600px) {
   .workspace {
     flex-direction: column;
