@@ -3,6 +3,7 @@ import { validateAccountAndSessionId } from "./accountSettings.controllers.js";
 import {
   createFile,
   createFolder,
+  duplicateDesignFile,
   getUserFiles,
   loadFolders,
   renameUserFile,
@@ -10,6 +11,7 @@ import {
 import {
   createFolderSchema,
   renameFileSchema,
+  duplicateFileSchema,
 } from "../schemas/workspace.schemas.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -70,4 +72,21 @@ export async function handleLoadFolders(req: Request, res: Response) {
   const foldersResult = await loadFolders(result.accountId);
 
   return res.status(200).json(foldersResult);
+}
+
+export async function handleDuplicateFile(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const fileIdResult = duplicateFileSchema.safeParse(req.body);
+
+  if (!fileIdResult.success) {
+    throw new AppError("invalid or no file id", 400);
+  }
+
+  const duplicateResult = await duplicateDesignFile(
+    result.accountId,
+    fileIdResult.data.fileId,
+  );
+
+  return res.status(201).json(duplicateResult);
 }

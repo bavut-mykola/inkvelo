@@ -2,10 +2,13 @@ import {
   addFile,
   addFolder,
   findFolderByName,
+  getFileById,
   getFileNames,
   getFiles,
   getFolders,
   renameFile,
+  findFileByName,
+  duplicateFile,
 } from "../repositories/workspace.repository.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -61,4 +64,30 @@ export async function loadFolders(accountId: string) {
   const result = await getFolders(accountId);
 
   return result;
+}
+
+export async function duplicateDesignFile(accountId: string, id: string) {
+  const originalFile = await getFileById(accountId, id);
+
+  if (!originalFile) {
+    throw new AppError("file not found", 400);
+  }
+
+  let duplicateNumber = 1;
+  const baseName = originalFile.name.replace(/ \(\d+\)$/, "");
+  let newName = baseName + ` (${duplicateNumber})`;
+
+  while (await findFileByName(accountId, newName)) {
+    duplicateNumber++;
+    newName = baseName + ` (${duplicateNumber})`;
+  }
+
+  const duplicate = await duplicateFile(
+    accountId,
+    originalFile.folder_id,
+    newName,
+    originalFile.document,
+  );
+
+  return duplicate;
 }

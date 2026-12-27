@@ -8,3 +8,7 @@ export const renameFileSchema = z.object({
 export const createFolderSchema = z.object({
   name: z.string().trim().min(1, "Folder name is required"),
 });
+
+export const duplicateFileSchema = z.object({
+  fileId: z.string().uuid(),
+});

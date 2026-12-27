@@ -1,5 +1,4 @@
 import { pool } from "../config/db.js";
-import { AppError } from "../utils/AppError.js";
 
 export async function getFileNames(accountId: string) {
   const result = await pool.query(
@@ -66,6 +65,52 @@ export async function renameFile(
   }
 
   return result.rows;
+}
+
+export async function findFileByName(accountId: string, name: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM files
+      WHERE account_id = $1
+      AND LOWER(TRIM(name)) = LOWER(TRIM($2))
+      AND deleted_at IS NULL
+    `,
+    [accountId, name],
+  );
+
+  return result.rows[0];
+}
+
+export async function getFileById(accountId: string, id: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM files
+      WHERE account_id = $1
+      AND id = $2
+      AND deleted_at IS NULL
+    `,
+    [accountId, id],
+  );
+
+  return result.rows[0];
+}
+
+export async function duplicateFile(
+  accountId: string,
+  folderId: string | null,
+  name: string,
+  document: Record<string, unknown>,
+) {
+  const result = await pool.query(
+    `
+      INSERT INTO files (account_id, folder_id, name, document)
+      VALUES ($1, $2, $3, $4)
+      RETURNING *
+    `,
+    [accountId, folderId, name, document],
+  );
+
+  return result.rows[0];
 }
 
 export async function addFolder(accountId: string, name: string) {
