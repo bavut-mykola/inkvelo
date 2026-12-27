@@ -94,10 +94,16 @@ function Files() {
 
   const [contextMenu, setContextMenu] = useState<null | ContextMenuData>(null);
 
-  function openContextMenu(e: React.MouseEvent, fileId: string) {
+  function openContextMenu(e: React.MouseEvent, fileId: string, index: number) {
     e.preventDefault();
 
-    setContextMenu({ fileId: fileId, x: e.clientX, y: e.clientY });
+    let x = e.clientX;
+
+    if (!isGrid || (index + 1) % 4 === 0) {
+      x = e.clientX - 220;
+    }
+
+    setContextMenu({ fileId: fileId, x: x, y: e.clientY });
   }
 
   function closeContextMenu() {
@@ -330,12 +336,12 @@ function Files() {
         <h2>Design files</h2>
         {isGrid ? (
           <div className={styles.filesGrid}>
-            {sortedFiles.map((file) => (
+            {sortedFiles.map((file, index) => (
               <article
                 key={file.id}
                 className={styles.fileCard}
                 onContextMenu={(e) => {
-                  openContextMenu(e, file.id);
+                  openContextMenu(e, file.id, index);
                 }}
               >
                 <div className={styles.filePreview}></div>
@@ -356,7 +362,7 @@ function Files() {
                     aria-label={`Options for ${file.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      openContextMenu(e, file.id);
+                      openContextMenu(e, file.id, index);
                     }}
                   >
                     •••
@@ -375,12 +381,12 @@ function Files() {
               <span></span>
             </div>
 
-            {sortedFiles.map((file) => (
+            {sortedFiles.map((file, index) => (
               <article
                 key={file.id}
                 className={styles.fileListRow}
                 onContextMenu={(e) => {
-                  openContextMenu(e, file.id);
+                  openContextMenu(e, file.id, index);
                 }}
               >
                 <div className={styles.fileListPreview}></div>
@@ -399,7 +405,7 @@ function Files() {
                   aria-label={`Options for ${file.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    openContextMenu(e, file.id);
+                    openContextMenu(e, file.id, index);
                   }}
                 >
                   •••
