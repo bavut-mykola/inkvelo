@@ -14,7 +14,7 @@ function Navbar() {
   return (
     <header className={styles.header}>
       <div className={styles.linkBox}>
-        <h2>inkvelo.</h2>
+        <Link to={"/"}>inkvelo.</Link>
       </div>
 
       <nav className={styles.navLinks}>

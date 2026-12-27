@@ -4,6 +4,7 @@ import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
 import Home from "./pages/home/Home";
+import Features from "./pages/features/Features";
 import Auth from "./pages/auth/Auth";
 import Workspace from "./pages/workspace/Workspace";
 import Settings from "./pages/settings/Settings";
@@ -37,6 +38,16 @@ function App() {
           <>
             <Navbar />
             <Home />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/features"
+        element={
+          <>
+            <Navbar />
+            <Features />
             <Footer />
           </>
         }
