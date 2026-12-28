@@ -3,8 +3,19 @@ import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
+import About from "./pages/about/About";
 import Home from "./pages/home/Home";
 import Features from "./pages/features/Features";
+import Documentation from "./pages/documentation/Documentation";
+import { articles } from "./pages/documentation/articles";
+import HelpCenter from "./pages/helpCenter/HelpCenter";
+import FirstDesign from "./pages/helpCenter/article/FirstDesign";
+import { firstDesign } from "./pages/helpCenter/articles";
+import ColourTools from "./pages/colourTools/ColourTools";
+import Typography from "./pages/typography/Typography";
+import Illustration from "./pages/illustration/Illustration";
+import BrandIdentity from "./pages/brandIdentity/BrandIdentity";
+import WebDesign from "./pages/webDesign/WebDesign";
 import GraphicDesign from "./pages/graphicDesign/GraphicDesign";
 import Showcase from "./pages/showcase/Showcase";
 import Overtone from "./pages/showcase/Overtone";
@@ -56,6 +67,16 @@ function App() {
         }
       />
       <Route
+        path="/about"
+        element={
+          <>
+            <Navbar />
+            <About />
+            <Footer />
+          </>
+        }
+      />
+      <Route
         path="/showcase"
         element={
           <>
@@ -85,6 +106,89 @@ function App() {
           </>
         }
       />
+      <Route
+        path="/explore/web-design"
+        element={
+          <>
+            <Navbar />
+            <WebDesign />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/explore/brand-identity"
+        element={
+          <>
+            <Navbar />
+            <BrandIdentity />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/explore/illustration"
+        element={
+          <>
+            <Navbar />
+            <Illustration />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/explore/typography"
+        element={
+          <>
+            <Navbar />
+            <Typography />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/explore/colour-tools"
+        element={
+          <>
+            <Navbar />
+            <ColourTools />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/help-center"
+        element={
+          <>
+            <Navbar />
+            <HelpCenter />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path={firstDesign}
+        element={
+          <>
+            <Navbar />
+            <FirstDesign />
+            <Footer />
+          </>
+        }
+      />
+      {articles.map((article) => (
+        <Route
+          key={article.path}
+          path={article.path}
+          element={
+            <>
+              <Navbar />
+              <Documentation key={article.path} article={article} />
+              <Footer />
+            </>
+          }
+        />
+      ))}
       <Route path="/auth" element={<Auth />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<WorkspaceLayout />}>

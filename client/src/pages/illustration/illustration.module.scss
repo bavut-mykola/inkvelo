@@ -1,0 +1,141 @@
+@function u($size) {
+  @return calc(100cqw * $size / 1440);
+}
+
+.page {
+  container-type: inline-size;
+  max-width: 1440px;
+  // Offset the global body margin applied by Home.
+  margin: -150px auto 0;
+  color: #29243a;
+
+  section {
+    font-size: u(20);
+    line-height: u(27);
+  }
+
+  h1, h2 {
+    font-weight: var(--font-weight-bold);
+  }
+
+  h2 {
+    font-size: u(53);
+    line-height: u(72);
+    margin-bottom: u(4);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+
+  .label, figcaption {
+    text-transform: uppercase;
+    font-size: max(12px, u(12));
+    line-height: u(16);
+    font-weight: var(--font-weight-bold);
+  }
+
+  button {
+    font-size: u(15);
+    line-height: u(20);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.hero, .closing {
+  text-align: center;
+  background: no-repeat center bottom / 100% auto;
+}
+
+.hero {
+  min-height: u(875);
+  padding-top: u(228);
+
+  h1 {
+    font-size: u(86);
+    line-height: u(117);
+    margin: u(46) 0 u(1);
+  }
+
+  button { margin-top: u(37); }
+}
+
+.curves {
+  padding: u(42) u(80) 0;
+
+  img { margin-top: u(40); }
+}
+
+.shapes, .depth, .studies {
+  h2, p { margin-inline: u(80); }
+}
+
+.shapes {
+  padding-top: u(59);
+
+  img { margin-top: u(71); }
+}
+
+.depth, .studies {
+  padding-top: u(47);
+}
+
+.depth img { margin-top: u(37); }
+
+.studies {
+  > div {
+    position: relative;
+    height: u(733);
+    margin-top: u(35);
+  }
+
+  figure {
+    position: absolute;
+    margin: 0;
+  }
+}
+
+.fern {
+  top: u(32);
+  left: u(120);
+  width: u(280);
+
+  figcaption { margin: u(39) 0 0 u(-15); }
+}
+
+.abstract {
+  top: 0;
+  left: u(555);
+  width: u(405);
+
+  figcaption { margin-top: u(15); }
+}
+
+.cat {
+  top: u(139);
+  left: u(1049);
+  width: u(279);
+
+  figcaption { margin: u(13) 0 0 u(-9); }
+}
+
+.swimmer {
+  top: u(350);
+  left: u(601);
+  width: u(443);
+
+  figcaption { margin: u(25) 0 0 u(2); }
+}
+
+.closing {
+  min-height: u(407);
+  padding-top: u(114);
+  margin-bottom: u(90);
+
+  h2 {
+    font-size: u(64);
+    line-height: u(75);
+    margin-bottom: u(33);
+  }
+}

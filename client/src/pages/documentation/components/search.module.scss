@@ -1,0 +1,79 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  background: #fcfbfd;
+  color: #5c5667;
+  border: 1px solid #f2eff6;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px #39294e0d;
+  font-size: 14px;
+  padding-inline: 16px 42px;
+
+  kbd { font: inherit; }
+  &:hover { background: var(--color-surface); }
+}
+
+.dialog {
+  width: min(660px, 90vw);
+  margin: 18vh auto auto;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  color: var(--color-text-primary);
+  box-shadow: 0 16px 80px #241c4233;
+
+  &::backdrop {
+    background: #21173333;
+    backdrop-filter: blur(5px);
+  }
+
+  > div { padding: 26px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 22px;
+  }
+
+  button {
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: var(--color-background);
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+
+  input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    margin: 20px 0 12px;
+  }
+
+  p, footer, small {
+    color: #5c5667;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  p { margin: 12px 0; }
+  small { display: block; }
+
+  a {
+    display: block;
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .selected, a:hover, button:hover { background: var(--color-selected); }
+
+  footer {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--color-section-divider);
+  }
+}

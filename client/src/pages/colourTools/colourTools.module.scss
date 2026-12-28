@@ -1,0 +1,150 @@
+@function u($size) {
+  @return calc(100cqw * $size / 1440);
+}
+
+.page {
+  container-type: inline-size;
+  max-width: 1440px;
+  // Offset the global body margin applied by Home.
+  margin: -150px auto 0;
+  color: #595363;
+
+  section {
+    padding-inline: u(80);
+    font-size: u(20);
+    line-height: u(27);
+  }
+
+  h1, h2 {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+  }
+
+  h2 {
+    font-size: u(59);
+    line-height: u(81);
+    margin-bottom: u(1);
+  }
+
+  .label, figcaption {
+    text-transform: uppercase;
+    font-size: u(14);
+    line-height: u(19);
+    font-weight: var(--font-weight-bold);
+  }
+
+  img {
+    height: auto;
+    max-width: none;
+  }
+
+  button {
+    font-size: u(15);
+    line-height: u(20);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.hero, .closing {
+  text-align: center;
+  background: no-repeat center bottom / 100% auto;
+}
+
+.hero {
+  padding-top: u(272);
+  min-height: u(749);
+
+  .label { color: #624698; }
+
+  h1 {
+    margin: u(19) 0 u(-7);
+    font-size: u(105);
+    line-height: u(143);
+  }
+
+  h1 + p {
+    font-size: u(22);
+    line-height: u(30);
+    margin-bottom: u(35);
+  }
+}
+
+.palette {
+  padding-block: u(69) u(70);
+
+  // The picker sits beside the description, above the swatches.
+  img {
+    width: u(1296);
+    margin-top: u(-57);
+  }
+}
+
+.gradients {
+  background: #f5effa;
+  padding-block: u(36) u(33);
+
+  img {
+    width: u(1220);
+    margin-top: u(49);
+  }
+}
+
+.moods {
+  padding-block: u(36) u(54);
+
+  img {
+    width: u(1278);
+    margin-top: u(45);
+  }
+}
+
+.variables {
+  background: #f6f2fa;
+  padding-block: u(21) u(44);
+
+  img {
+    width: u(1277);
+    margin: u(49) 0 0 u(-1);
+  }
+}
+
+.harmony {
+  padding-block: u(41) u(60);
+
+  div {
+    display: grid;
+    grid-template-columns: u(540) u(429) u(310);
+    margin-top: u(50);
+  }
+
+  figure {
+    margin: 0;
+    color: var(--color-text-primary);
+
+    &:first-child { width: u(520); }
+
+    &:nth-child(2) {
+      width: u(415);
+
+      figcaption { margin-top: u(12); }
+    }
+
+    &:last-child { margin-top: u(65); }
+  }
+
+  img { width: 100%; }
+
+  figcaption { margin-top: u(16); }
+}
+
+.page .closing {
+  padding-top: u(92);
+  min-height: u(330);
+  margin-bottom: u(90);
+
+  h2 {
+    font-size: u(76);
+    line-height: u(104);
+    margin-bottom: u(22);
+  }
+}

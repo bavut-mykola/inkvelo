@@ -1,0 +1,139 @@
+@function u($size) {
+  @return calc(100cqw * $size / 1440);
+}
+
+.page {
+  container-type: inline-size;
+  max-width: 1440px;
+  // Compensate for the global body margin set by Home.
+  margin: -150px auto 0;
+  color: #655c70;
+
+  section {
+    margin-inline: u(80);
+    font-size: u(20);
+    line-height: u(27);
+  }
+
+  h1, h2 {
+    font-weight: var(--font-weight-bold);
+    color: #26222d;
+  }
+
+  h2 {
+    margin: 0 0 u(2) u(-3);
+    font-size: u(54);
+    line-height: u(74);
+  }
+
+  button {
+    font-size: u(15);
+    line-height: u(20);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.hero {
+  text-align: center;
+  padding-block: u(210) u(55);
+
+  p:first-child {
+    color: #715596;
+    text-transform: uppercase;
+    font-size: u(14);
+    line-height: u(19);
+    font-weight: var(--font-weight-bold);
+  }
+
+  h1 {
+    margin-block: u(16) u(2);
+    font-size: u(86);
+    line-height: u(117);
+  }
+
+  h1 + p {
+    margin-bottom: u(28);
+    font-size: u(22);
+    line-height: u(30);
+  }
+
+  img { margin-top: u(41); }
+}
+
+.mark, .palette, .typography, .applications {
+  border-top: 1px solid var(--color-section-divider);
+  padding-top: u(43);
+}
+
+.mark, .system {
+  h2 {
+    font-size: u(53);
+    line-height: u(72);
+  }
+}
+
+.mark {
+  padding-block: u(42) u(61);
+
+  div {
+    display: grid;
+    grid-template-columns: u(947) u(219);
+    gap: u(72);
+    margin-top: u(41);
+  }
+
+  img + img { margin-top: u(29); }
+}
+
+.palette {
+  padding-bottom: u(66);
+  img { margin-top: u(54); }
+}
+
+.typography {
+  padding-bottom: u(60);
+  img { margin-top: u(40); }
+}
+
+.applications {
+  img { margin-top: u(38); }
+}
+
+.system {
+  padding-block: u(60) u(49);
+
+  h2 { margin-bottom: u(1); }
+
+  img {
+    max-width: none;
+    width: u(1289);
+    margin: u(39) 0 0 u(-4);
+  }
+}
+
+.page .closing {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 u(90);
+  padding: u(48) u(115) u(52) u(81);
+  background: linear-gradient(155deg, #faf8fd, #eee8f9);
+
+  h2 {
+    margin: 0 0 u(4) u(-2);
+    font-size: u(65);
+    line-height: u(89);
+  }
+
+  p { margin-bottom: u(20); }
+
+  img {
+    width: u(145);
+    align-self: flex-start;
+    margin-top: u(10);
+  }
+}

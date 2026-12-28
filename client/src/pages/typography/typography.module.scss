@@ -1,0 +1,160 @@
+@function u($size) {
+  @return calc(100cqw * $size / 1440);
+}
+
+.page {
+  container-type: inline-size;
+  max-width: 1440px;
+  // Offset the global body margin applied by Home.
+  margin: -150px auto 0;
+  color: #55515b;
+
+  section {
+    padding-inline: u(80);
+    font-size: u(20);
+    line-height: u(27);
+  }
+
+  h1, h2 {
+    color: #19191d;
+    font-weight: var(--font-weight-bold);
+  }
+
+  h2 {
+    margin: u(3) 0 u(-1);
+    font-size: u(56);
+    line-height: u(76);
+  }
+
+  .label {
+    font-size: max(12px, u(13));
+    line-height: u(18);
+    text-transform: uppercase;
+    font-weight: var(--font-weight-bold);
+  }
+
+  img {
+    height: auto;
+    max-width: none;
+  }
+
+  button {
+    font-size: u(15);
+    line-height: u(20);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.hero {
+  position: relative;
+  overflow: clip;
+  padding-block: u(174) u(79);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #55515b;
+  }
+
+  > .label {
+    padding: u(17) u(46) 0 0;
+  }
+
+  h1 {
+    margin: u(-4) 0 0 u(-8);
+    font-size: u(173);
+    line-height: u(236);
+
+    span {
+      display: block;
+      margin-top: u(-66);
+      font-size: u(181);
+      line-height: u(247);
+    }
+  }
+
+  img {
+    position: absolute;
+    top: u(16);
+    left: u(1120);
+    width: u(320);
+    pointer-events: none;
+  }
+
+  .intro {
+    align-items: baseline;
+    margin-top: u(-10);
+    padding: u(24) u(96) u(22) 0;
+    font-size: u(22);
+    line-height: u(30);
+  }
+}
+
+.weight {
+  padding-bottom: u(54);
+
+  img {
+    width: u(1281);
+    margin-top: u(20);
+  }
+}
+
+.spacing {
+  background: #f0eaf8;
+  padding-block: u(46) u(48);
+
+  img {
+    width: u(823);
+    margin: u(21) 0 0 u(-2);
+  }
+}
+
+.hierarchy {
+  padding-block: u(50) u(63);
+
+  img {
+    width: u(1296);
+    margin: u(21) 0 0 u(-8);
+  }
+}
+
+.page .rotation {
+  padding: 0;
+
+  img { width: 100%; }
+}
+
+.textStyles {
+  padding-block: u(55) u(72);
+
+  img {
+    width: u(1289);
+    margin-top: u(27);
+  }
+}
+
+.page .closing {
+  position: relative;
+  padding-block: u(40) u(24);
+  margin-bottom: u(90);
+  background: #242328;
+  color: #f9f8fb;
+  font-size: u(22);
+  line-height: u(30);
+
+  h2 {
+    margin: 0 0 u(-12) u(-7);
+    color: inherit;
+    font-size: u(130);
+    line-height: u(178);
+  }
+
+  button { margin-top: u(27); }
+
+  img {
+    position: absolute;
+    top: u(184);
+    left: u(1268);
+    width: u(89);
+  }
+}
