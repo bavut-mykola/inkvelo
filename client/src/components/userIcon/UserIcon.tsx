@@ -1,7 +1,15 @@
 import { generateIcon } from "../../utils/generateIcon";
 import styles from "./userIcon.module.scss";
 
-function UserIcon({ email, size = 36 }: { email: string; size?: number }) {
+function UserIcon({
+  email,
+  size = 36,
+  avatarUrl,
+}: {
+  email: string;
+  size?: number;
+  avatarUrl?: string | null;
+}) {
   const icon = generateIcon(email);
 
   return (
@@ -14,7 +22,20 @@ function UserIcon({ email, size = 36 }: { email: string; size?: number }) {
         fontSize: size * 0.45,
       }}
     >
-      <span>{icon.letter}</span>
+      {avatarUrl ? (
+        <img
+          src={avatarUrl}
+          alt="User avatar"
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            borderRadius: "50%",
+          }}
+        />
+      ) : (
+        <span>{icon.letter}</span>
+      )}
     </div>
   );
 }

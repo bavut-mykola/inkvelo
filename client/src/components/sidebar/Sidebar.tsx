@@ -34,6 +34,7 @@ type SidebarProps = {
 
 function Sidebar({ activeView }: SidebarProps) {
   const userEmail = useAuthStore((state) => state.user?.email ?? "");
+  const avatarUrl = useAuthStore((state) => state.user?.avatar_url);
 
   const folders = useFoldersStore((state) => state.folders);
   const addFolder = useFoldersStore((state) => state.addFolder);
@@ -71,7 +72,7 @@ function Sidebar({ activeView }: SidebarProps) {
         </Link>
 
         <div className={styles.account}>
-          <UserIcon email={userEmail} size={32} />
+          <UserIcon email={userEmail} size={32} avatarUrl={avatarUrl} />
           <div>
             <p>My account</p>
             <p className={styles.accountSubtitle}>Personal Workspace</p>

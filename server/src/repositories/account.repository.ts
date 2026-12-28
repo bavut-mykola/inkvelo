@@ -41,7 +41,7 @@ export async function findAccountById(accountId: string) {
   // searching for account
   const accountResult = await pool.query(
     `
-        SELECT id, email, name, role, created_at
+        SELECT id, email, name, role, created_at, avatar_url
         FROM accounts
         WHERE id = $1
       `,

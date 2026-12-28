@@ -5,6 +5,7 @@ type User = {
   email: string;
   name: string | null;
   role: string;
+  avatar_url: string | null;
 };
 
 type AuthStore = {

@@ -111,6 +111,10 @@ function Settings() {
     }
   }
 
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
   async function saveChanges() {
     setError("");
     setErrors([]);
@@ -143,7 +147,7 @@ function Settings() {
         return;
       }
 
-      if (!currentPassword) {
+      if (isPasswordChanging && !currentPassword) {
         setCurPassError("Confirm your current password");
         return;
       }
@@ -187,6 +191,24 @@ function Settings() {
             newPassword: passwordResult.data,
           }),
         );
+      }
+
+      let avatarUrl = user?.avatar_url ?? null;
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("avatar", avatarFile);
+
+        const avatarReq = await fetch("/api/account/avatar", {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+
+        if (!avatarReq.ok) {
+          throw new Error("Failed to upload avatar");
+        }
+
+        avatarUrl = await avatarReq.json();
       }
 
       if (emailReq?.ok) {
@@ -235,6 +257,7 @@ function Settings() {
       const userCopy = {
         ...user,
         name: nameReq.ok ? nameResult.data.name : user.name,
+        avatar_url: avatarUrl,
       };
 
       setUser(userCopy);
@@ -323,8 +346,31 @@ function Settings() {
           </div>
           <div>
             <div className={styles.photo}>
-              <UserIcon email={userEmail} size={64} />
-              <button type="button">Change photo</button>
+              <UserIcon
+                email={userEmail}
+                size={64}
+                avatarUrl={avatarPreview ?? user?.avatar_url}
+              />
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+              >
+                Change photo
+              </button>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                ref={photoInputRef}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+
+                  if (!file) return;
+
+                  setAvatarFile(file);
+                  setAvatarPreview(URL.createObjectURL(file));
+                }}
+              />
             </div>
             <div className={styles.fields}>
               <div>
