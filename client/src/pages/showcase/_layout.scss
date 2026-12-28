@@ -1,0 +1,11 @@
+// Coordinates are measured on the 1440px Showcase artboard.
+@function u($size) {
+  @return calc(100cqw * $size / 1440);
+}
+
+@mixin glass {
+  background: var(--gradient-footer);
+  box-shadow: var(--shadow-footer), inset 0 0 0 1px var(--glass-footer-border);
+  backdrop-filter: blur(24px);
+  border-radius: var(--radius-pill);
+}

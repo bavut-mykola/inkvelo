@@ -1,0 +1,293 @@
+@use "./layout" as *;
+
+.page {
+  // Home applies a global 150px body margin, already included in these artboards.
+  margin-top: -150px;
+  container-type: inline-size;
+  max-width: 1440px;
+  margin-inline: auto;
+  overflow: clip;
+
+  > section,
+  > article {
+    margin-inline: u(60);
+    scroll-margin-top: 150px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.05em;
+  }
+
+  h2 {
+    font-size: u(50);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    font-size: u(23);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  img {
+    height: auto;
+  }
+
+  .category {
+    font-size: u(22);
+    color: #55555b;
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.glass,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0 u(30);
+  min-height: max(44px, u(52));
+  font-size: u(20);
+  transition:
+    box-shadow var(--transition-normal),
+    transform var(--transition-fast);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.glass {
+  @include glass;
+  font-weight: var(--font-weight-medium);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-background);
+    box-shadow: var(--hover-shadow-button);
+  }
+}
+
+.primary {
+  color: var(--color-button-text);
+  background: var(--color-button-background);
+  box-shadow:
+    var(--shadow-button),
+    inset 0 0 0 1px #9995;
+
+  transition: 0.3s ease;
+
+  &:hover {
+    background: var(--color-button-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--hover-shadow-button);
+  }
+}
+
+.hero,
+.closing {
+  position: relative;
+  text-align: center;
+
+  img {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+// The exported cutouts already include the rotation and soft shadow.
+@mixin cutout($left, $top, $width) {
+  left: u($left - 60);
+  top: u($top);
+  width: u($width);
+}
+
+.hero {
+  padding-top: u(325);
+  min-height: u(990);
+
+  h1 {
+    font-size: u(115);
+    line-height: 0.99;
+  }
+
+  p {
+    margin: u(39) 0 u(48);
+  }
+
+  .primary {
+    width: u(300);
+    height: u(100);
+    font-size: u(26);
+  }
+
+  .petal {
+    @include cutout(0, 204, 312.5);
+  }
+  .casa {
+    @include cutout(0, 554, 408.5);
+  }
+  .lido {
+    @include cutout(240, 175, 226);
+  }
+  .grove {
+    @include cutout(1119.5, 242, 320.5);
+  }
+  .motion {
+    @include cutout(1119.5, 532.5, 320.5);
+  }
+  .offbeat {
+    @include cutout(967, 673.5, 240.5);
+  }
+  .ticket {
+    @include cutout(243.25, 748, 269.5);
+  }
+  .sleeve {
+    @include cutout(976, 178, 215.5);
+  }
+}
+
+.featured {
+  padding-bottom: u(125);
+
+  h2 {
+    font-size: u(42);
+    letter-spacing: -0.02em;
+  }
+
+  img {
+    width: 100%;
+  }
+}
+
+.spread {
+  display: grid;
+  grid-template-columns: 822fr 440fr;
+  gap: u(58);
+  align-items: center;
+  margin: u(36) 0 u(24);
+
+  h3 {
+    font-size: u(69);
+    line-height: 1.2;
+  }
+
+  .category {
+    margin: u(12) 0 u(42);
+  }
+
+  .primary {
+    width: u(225);
+    height: u(76);
+    font-size: u(23);
+    margin-top: u(55);
+  }
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 635fr 685fr;
+
+  p {
+    font-size: u(22);
+  }
+}
+
+.canvas {
+  max-width: none;
+  width: u(1429);
+  margin-inline: u(-54.5);
+}
+
+.process {
+  margin-top: u(138);
+
+  figure {
+    margin: u(25) 0 0;
+  }
+
+  figcaption {
+    display: flex;
+    gap: u(228);
+    padding-left: u(256);
+    font-size: u(19);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.closing {
+  margin-top: u(128);
+  min-height: u(600);
+  padding-top: u(117);
+
+  h2 {
+    font-size: u(58);
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    margin: u(35) 0 u(54);
+    font-size: u(22);
+  }
+
+  .primary {
+    width: u(320);
+    height: u(126);
+    font-size: u(28);
+  }
+
+  .night {
+    @include cutout(0, 52.5, 275);
+  }
+  .counterform {
+    @include cutout(129.5, 195, 247);
+  }
+  .ceramics {
+    @include cutout(1108.5, 70, 331.5);
+  }
+  .moth {
+    @include cutout(1068, -13, 283.5);
+  }
+}
+
+.preview {
+  border: 0;
+  padding: 0;
+  background: var(--color-background);
+  color: inherit;
+  width: min(1440px, 94vw);
+  border-radius: var(--radius-24);
+
+  &::backdrop {
+    background: #17151d66;
+    backdrop-filter: blur(8px);
+  }
+}
+
+.previewContent {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  gap: u(72);
+  padding: u(54) u(60);
+  align-items: center;
+
+  img {
+    max-height: 72vh;
+    margin: auto;
+  }
+
+  .category {
+    margin: u(20) 0 u(42);
+  }
+
+  form {
+    margin-top: u(48);
+  }
+}

@@ -21,7 +21,7 @@ function Navbar() {
         <a href="/features" className={styles.navLink}>
           features
         </a>
-        <a href="/editor" className={styles.navLink}>
+        <a href="/showcase" className={styles.navLink}>
           showcase
         </a>
         <a href="/showcase" className={styles.navLink}>

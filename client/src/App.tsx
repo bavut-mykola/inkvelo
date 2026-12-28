@@ -5,6 +5,9 @@ import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
 import Home from "./pages/home/Home";
 import Features from "./pages/features/Features";
+import GraphicDesign from "./pages/graphicDesign/GraphicDesign";
+import Showcase from "./pages/showcase/Showcase";
+import Overtone from "./pages/showcase/Overtone";
 import Auth from "./pages/auth/Auth";
 import Workspace from "./pages/workspace/Workspace";
 import Settings from "./pages/settings/Settings";
@@ -48,6 +51,36 @@ function App() {
           <>
             <Navbar />
             <Features />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/showcase"
+        element={
+          <>
+            <Navbar />
+            <Showcase />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/showcase/overtone"
+        element={
+          <>
+            <Navbar />
+            <Overtone />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/explore/graphic-design"
+        element={
+          <>
+            <Navbar />
+            <GraphicDesign />
             <Footer />
           </>
         }

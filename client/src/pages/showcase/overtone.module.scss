@@ -1,0 +1,62 @@
+@use "./layout" as *;
+
+.project {
+  padding: u(211) 0 u(150);
+
+  header {
+    grid-template-columns: 701fr 619fr;
+    align-items: center;
+    margin: u(62) 0 u(76);
+
+    > p {
+      font-size: u(24);
+      line-height: 1.5;
+    }
+  }
+
+  h1 {
+    font-size: u(108);
+    line-height: 1.2;
+    margin-bottom: u(18);
+  }
+
+  section {
+    margin: u(120) 0 u(86);
+  }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: u(74);
+
+    button {
+      display: grid;
+      justify-items: start;
+      gap: u(24);
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: u(34);
+      font-weight: var(--font-weight-bold);
+      letter-spacing: -0.02em;
+
+      &:last-child {
+        justify-items: end;
+      }
+    }
+  }
+}
+
+.prints {
+  display: grid;
+  grid-template-columns: 597fr 699fr;
+  gap: u(24);
+
+  img {
+    width: 100%;
+
+    &:first-child {
+      grid-row: span 2;
+    }
+  }
+}

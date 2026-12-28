@@ -1,0 +1,111 @@
+@use "../layout" as *;
+
+.filters {
+  display: flex;
+  gap: u(12);
+  margin: u(38) 0 u(62);
+
+  button {
+    min-height: max(44px, u(50));
+    padding-inline: u(32);
+    font-size: u(19);
+  }
+
+  [aria-pressed="true"] {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.works {
+  display: grid;
+  grid-template-columns: 700fr 596fr;
+  gap: u(24);
+  list-style: none;
+  align-items: start;
+
+  a, button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: none;
+    padding: 0;
+    text-align: left;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  &[data-category="graphic-design"] { grid-template-columns: 337fr 428fr 507fr; }
+  &[data-category="illustration"] { grid-template-columns: 419fr 477fr 376fr; }
+  &[data-category="typography"] { grid-template-columns: 804fr 492fr; }
+}
+
+.image {
+  display: block;
+  position: relative;
+}
+
+.summary {
+  @include glass;
+  position: absolute;
+  inset: auto u(12) u(12);
+  padding: u(15) u(20);
+  text-align: center;
+  font-weight: var(--font-weight-semibold);
+  font-size: max(14px, u(17));
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+
+  :is(button, a):is(:hover, :focus-visible) & {
+    opacity: 1;
+  }
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: u(14);
+  font-size: u(21);
+  letter-spacing: -0.02em;
+
+  span {
+    font-size: max(14px, u(16));
+    color: #55555b;
+    letter-spacing: normal;
+  }
+}
+
+// Keep the staggered print layout in the same order as keyboard navigation.
+@mixin artwork($x, $y, $width) {
+  position: absolute;
+  left: u($x);
+  top: u($y);
+  width: u($width);
+}
+
+.works[data-category="all"] {
+  position: relative;
+  display: block;
+  height: u(1802);
+
+  li:nth-child(1) { @include artwork(0, 0, 323); }
+  li:nth-child(2) { @include artwork(347, 0, 558); }
+  li:nth-child(3) { @include artwork(929, 0, 391); }
+  li:nth-child(4) { @include artwork(0, 507, 632); }
+  li:nth-child(5) { @include artwork(656, 467, 664); }
+  li:nth-child(6) { @include artwork(0, 932, 256); }
+  li:nth-child(7) { @include artwork(280, 932, 391); }
+  li:nth-child(8) { @include artwork(695, 932, 337); }
+  li:nth-child(9) { @include artwork(1056, 932, 264); }
+  li:nth-child(10) { @include artwork(0, 1358, 369); }
+  li:nth-child(11) { @include artwork(393, 1358, 590); }
+  li:nth-child(12) { @include artwork(1007, 1378, 313); }
+}
+
+.works:not([data-category="all"]) img {
+  height: u(460);
+  object-fit: cover;
+  border-radius: var(--radius-18);
+}

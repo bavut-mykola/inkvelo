@@ -1,0 +1,188 @@
+// Positions and proportions follow the 1440px Graphic Design frame.
+@function u($size) {
+  @return calc(100cqw * $size / 1440);
+}
+
+.page {
+  container-type: inline-size;
+  max-width: 1440px;
+  margin-inline: auto;
+  // The Home stylesheet supplies a 150px body offset globally.
+  margin-top: -150px;
+  overflow: clip;
+  color: var(--color-text-primary);
+
+  > section {
+    margin-inline: u(80);
+  }
+
+  h1,
+  h2 {
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  h2 {
+    font-size: u(68);
+  }
+
+  p {
+    font-size: max(16px, u(20));
+    line-height: 1.45;
+    color: var(--color-text-hover);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+
+  .label {
+    font-size: max(12px, u(14));
+    text-transform: uppercase;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, u(58));
+  min-width: u(174);
+  padding-inline: u(16);
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-button-background);
+  color: var(--color-button-text);
+  box-shadow: var(--shadow-button);
+  font-size: max(13px, u(16));
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    0.3s ease;
+
+  &:hover {
+    background: var(--color-button-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-button--hover);
+  }
+
+  &:active,
+  &.active {
+    transform: scale(0.96);
+  }
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 560fr) minmax(0, 640fr);
+  gap: u(24);
+  align-items: start;
+  padding-top: u(211);
+  padding-bottom: u(42);
+
+  > div {
+    padding-top: u(12);
+  }
+
+  h1 {
+    margin-block: u(32) u(23);
+    font-size: u(96);
+    line-height: 0.99;
+  }
+
+  .button {
+    margin-top: u(32);
+  }
+}
+
+.studies,
+.process {
+  border-top: 1px solid var(--color-section-divider);
+  padding-top: u(44);
+}
+
+.studies {
+  padding-bottom: u(28);
+
+  p {
+    margin-top: u(9);
+  }
+}
+
+.process,
+.editor {
+  h2 {
+    font-size: u(60);
+  }
+
+  img {
+    margin-top: u(38);
+  }
+}
+
+.editor {
+  margin-top: u(34);
+  padding-bottom: u(56);
+
+  p {
+    margin-top: u(10);
+  }
+
+  img {
+    margin-top: u(28);
+  }
+}
+
+.page > .typography {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) u(470);
+  align-items: center;
+  gap: u(65);
+  margin-inline: 0;
+  padding: u(40) u(145) u(36) u(80);
+  min-height: u(410);
+  background: linear-gradient(125deg, #faf7ff, #ede5f7);
+
+  h2 {
+    font-size: u(84);
+  }
+
+  p {
+    margin-top: u(48);
+  }
+
+  img {
+    max-width: u(417);
+  }
+}
+
+.closing {
+  position: relative;
+  padding: u(44) u(235) u(53) 0;
+  margin-bottom: u(110);
+  border-bottom: 1px solid var(--color-section-divider);
+
+  h2 {
+    font-size: u(62);
+  }
+
+  p {
+    margin-block: u(12) u(24);
+  }
+
+  img {
+    position: absolute;
+    width: u(180);
+    right: u(48);
+    top: u(116);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
