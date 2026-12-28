@@ -248,6 +248,42 @@ function Settings() {
   const theme = useThemeStore((state) => state.theme);
   const setTheme = useThemeStore((state) => state.setTheme);
 
+  const [isDeleteClicked, setIsDeleteClicked] = useState<boolean>(false);
+  const [deletePAssword, setDeletePassword] = useState<string>("");
+  const [deleteError, setDeleteError] = useState<string>("");
+
+  async function deleteAccount(password: string) {
+    setDeleteError("");
+    if (!deletePAssword) {
+      setDeleteError("Fill password input");
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/account/delete`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message);
+      }
+
+      clearUser();
+      setDeletePassword("");
+      navigate("/");
+    } catch (error) {
+      if (error instanceof Error) {
+        setDeleteError(error.message);
+      } else {
+        setDeleteError("Something went wrong, please try again later");
+      }
+    }
+  }
+
   return (
     <main className={styles.settings}>
       <Sidebar />
@@ -533,8 +569,60 @@ function Settings() {
         <section className={styles.deletion}>
           <h2>Delete account</h2>
           <div className={styles.actions}>
-            <span>Permanently delete your account and files.</span>
-            <button type="button">Delete account</button>
+            {isDeleteClicked ? (
+              <>
+                <div className={styles.passwordDeleteInputBlock}>
+                  <label htmlFor="confirmDeleteInput">
+                    Confirm your password
+                  </label>
+                  <input
+                    id="confirmDeleteInput"
+                    type="password"
+                    value={deletePAssword}
+                    onChange={(e) => {
+                      setDeletePassword(e.target.value);
+                    }}
+                  />
+                </div>
+                <div className={styles.deleteButtons}>
+                  <span className={styles.deleteConfirmText}>
+                    Are you sure you want to delete your account?
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.cancelDelete}
+                    onClick={() => {
+                      setIsDeleteClicked(false);
+                      setDeletePassword("");
+                      setDeleteError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.confirmDelete}
+                    onClick={() => {
+                      deleteAccount(deletePAssword);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+                {deleteError && (
+                  <p className={styles.deleteError} role="alert">
+                    {deleteError}
+                  </p>
+                )}
+              </>
+            ) : (
+              <span>Permanently delete your account and files.</span>
+            )}
+            {!isDeleteClicked && (
+              <button type="button" onClick={() => setIsDeleteClicked(true)}>
+                Delete account
+              </button>
+            )}
           </div>
         </section>
       </div>

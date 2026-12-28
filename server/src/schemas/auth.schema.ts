@@ -46,7 +46,7 @@ export const changeEmailSchema = z
   });
 
 export const deleteAccountSchema = z.object({
-  password: passwordSchema,
+  password: z.string().min(1).optional(),
   GoogleToken: z.string().min(1).optional(),
 });
 

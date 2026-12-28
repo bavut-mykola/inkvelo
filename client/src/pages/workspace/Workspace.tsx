@@ -46,12 +46,6 @@ function Workspace() {
   const activeView: WorkspaceView =
     view === "recent" || view === "assets" || view === "trash" ? view : "files";
 
-  if (view !== activeView) {
-    const search = new URLSearchParams(params);
-    search.set("view", activeView);
-    return <Navigate replace to={{ search: search.toString(), hash }} />;
-  }
-
   const { icon, title, description, action } = views[activeView];
 
   const [error, setError] = useState<string>("");
@@ -79,6 +73,12 @@ function Workspace() {
   useEffect(() => {
     loadFolders();
   }, []);
+
+  if (view !== activeView) {
+    const search = new URLSearchParams(params);
+    search.set("view", activeView);
+    return <Navigate replace to={{ search: search.toString(), hash }} />;
+  }
 
   return (
     <main className={styles.workspace}>

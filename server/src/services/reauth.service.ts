@@ -32,7 +32,7 @@ export async function verifyUser(
       );
 
       if (!comparedPassword) {
-        throw new AppError("invalid data", 401);
+        throw new AppError("Incorrect password", 401);
       }
 
       return;
