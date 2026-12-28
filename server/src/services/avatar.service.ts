@@ -1,8 +1,26 @@
 import { v2 } from "../config/cloudinary.js";
 import type { UploadApiResponse } from "cloudinary";
-import { updateAvatar } from "../repositories/accountSettings.repository.js";
+import { fileTypeFromBuffer } from "file-type";
+import {
+  getAvatarPublicId,
+  updateAvatar,
+} from "../repositories/accountSettings.repository.js";
+import { AppError } from "../utils/AppError.js";
 
 export async function uploadAvatar(accountId: string, buffer: Buffer) {
+  const oldAvatarPublicId = await getAvatarPublicId(accountId);
+
+  const fileTypeResult = await fileTypeFromBuffer(buffer);
+  if (!fileTypeResult) {
+    throw new AppError("Unable to determine the image format.", 400);
+  }
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(fileTypeResult.mime)) {
+    throw new AppError("Only JPEG, PNG, and WebP images are allowed.", 400);
+  }
+
   const result = await new Promise<UploadApiResponse>((resolve, reject) => {
     v2.uploader
       .upload_stream({ folder: "avatar" }, (error, result) => {
@@ -16,6 +34,14 @@ export async function uploadAvatar(accountId: string, buffer: Buffer) {
   });
 
   await updateAvatar(accountId, result.secure_url, result.public_id);
+
+  if (oldAvatarPublicId) {
+    try {
+      await v2.uploader.destroy(oldAvatarPublicId);
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   return result.secure_url;
 }

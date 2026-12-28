@@ -31,3 +31,18 @@ export async function updateAvatar(
     [avatarUrl, avatarPublicId, accountId],
   );
 }
+
+export async function getAvatarPublicId(
+  accountId: string,
+): Promise<string | null> {
+  const result = await pool.query(
+    `
+      SELECT avatar_public_id
+      FROM accounts
+      WHERE id = $1
+    `,
+    [accountId],
+  );
+
+  return result.rows[0]?.avatar_public_id ?? null;
+}

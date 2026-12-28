@@ -115,6 +115,14 @@ function Settings() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!avatarPreview) return;
+
+    return () => {
+      URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
   async function saveChanges() {
     setError("");
     setErrors([]);
@@ -261,6 +269,9 @@ function Settings() {
       };
 
       setUser(userCopy);
+
+      setAvatarFile(null);
+      setAvatarPreview(null);
     } catch (error) {
       setError("Failed");
     } finally {
