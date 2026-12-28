@@ -16,3 +16,18 @@ export async function changeName(accountId: string, name: string | null) {
     throw new AppError("account not found", 404);
   }
 }
+
+export async function updateAvatar(
+  accountId: string,
+  avatarUrl: string,
+  avatarPublicId: string,
+) {
+  await pool.query(
+    `
+      UPDATE accounts
+      SET avatar_url = $1, avatar_public_id = $2
+      WHERE id = $3
+    `,
+    [avatarUrl, avatarPublicId, accountId],
+  );
+}

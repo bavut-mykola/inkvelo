@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.middleware.js";
+import { avatarUpload } from "../middleware/avatarUpload.js";
 
 import {
   handleNameChange,
@@ -9,6 +10,7 @@ import {
   handleRemoveAccount,
   handleUnlinkGoogleAccount,
   handleChangePassword,
+  handleUploadAvatar,
 } from "../controllers/accountSettings.controllers.js";
 
 export const accountRouter = Router();
@@ -29,3 +31,9 @@ accountRouter.post("/email/change/confirm", handleConfirmEmailChange);
 accountRouter.delete("/delete", requireAuth, handleRemoveAccount);
 accountRouter.delete("/google/unlink", requireAuth, handleUnlinkGoogleAccount);
 accountRouter.patch("/password/change", requireAuth, handleChangePassword);
+accountRouter.post(
+  "/avatar",
+  requireAuth,
+  avatarUpload.single("avatar"),
+  handleUploadAvatar,
+);

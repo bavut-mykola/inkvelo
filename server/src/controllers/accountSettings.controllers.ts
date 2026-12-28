@@ -19,6 +19,7 @@ import {
 import { removeAccount } from "../services/deleteAccount.service.js";
 import { unlinkGoogleAccount } from "../services/googleAuth.service.js";
 import { changePassword } from "../services/changePassword.service.js";
+import { uploadAvatar } from "../services/avatar.service.js";
 
 // getting account and session IDs, validating and returning them
 export function validateAccountAndSessionId(req: Request) {
@@ -170,4 +171,16 @@ export async function handleChangePassword(req: Request, res: Response) {
   res.clearCookie("session_token");
 
   return res.status(204).end();
+}
+
+export async function handleUploadAvatar(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  if (!req.file) {
+    throw new AppError("Avatar file is required", 400);
+  }
+
+  const urlResult = await uploadAvatar(result.accountId, req.file.buffer);
+
+  return res.status(201).json(urlResult);
 }
