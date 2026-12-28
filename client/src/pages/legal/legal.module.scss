@@ -1,0 +1,126 @@
+.page {
+  --line: 1px solid var(--color-section-divider);
+  --accent: #563f83;
+  --muted: #5a5362;
+  display: grid;
+  grid-template-columns: 258px minmax(0, 784px);
+  gap: 34px 51px;
+  align-items: start;
+  width: min(90%, 1172px);
+  margin: auto;
+  padding: 11px 0 120px;
+  color: #37333d;
+
+  h1, h2 {
+    color: var(--color-text-primary);
+    font-weight: 800;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    padding: 0 0 30px 309px;
+    border-bottom: var(--line);
+
+    h1 {
+      font-size: clamp(38px, 5vw, 57px);
+      letter-spacing: -0.033em;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    p {
+      max-width: 764px;
+      font-size: var(--font-size-18);
+      font-weight: var(--font-weight-medium);
+      line-height: 29px;
+    }
+
+    small {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--muted);
+      line-height: 22px;
+    }
+  }
+
+  nav {
+    position: sticky;
+    top: 150px;
+    max-height: calc(100dvh - 170px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-top: 2px;
+
+    h2 {
+      margin: 0 12px 11px;
+      padding-bottom: 10px;
+      border-bottom: var(--line);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: var(--font-weight-bold);
+    }
+
+    a {
+      display: block;
+      margin-bottom: 4px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: var(--font-weight-medium);
+      line-height: 22px;
+
+      &:hover { background: var(--color-selected); }
+      &:focus-visible { outline-offset: -2px; }
+      &[aria-current] {
+        color: var(--accent);
+        font-weight: var(--font-weight-bold);
+        background: #e9deff;
+        box-shadow: 0 8px 24px #55378c12;
+      }
+    }
+  }
+
+  section {
+    scroll-margin-top: 150px;
+    font-size: 17px;
+    line-height: 29px;
+
+    & + section {
+      border-top: var(--line);
+      padding-top: 37px;
+    }
+
+    h2 {
+      font-size: var(--font-size-28);
+      line-height: 38px;
+      margin-bottom: 9px;
+    }
+
+    p { padding-bottom: 13px; }
+
+    a {
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: var(--font-weight-bold);
+      text-decoration: underline;
+    }
+  }
+}
+
+.note {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  line-height: 25px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+    header { padding-left: 0; }
+    nav { position: static; max-height: none; }
+    nav a { padding-block: 11px; }
+  }
+}

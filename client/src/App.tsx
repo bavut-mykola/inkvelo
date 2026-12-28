@@ -5,6 +5,13 @@ import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
 import About from "./pages/about/About";
 import Home from "./pages/home/Home";
+import FAQ from "./pages/support/FAQ";
+import Support from "./pages/support/Support";
+import Contact from "./pages/contact/Contact";
+import LegalPage from "./pages/legal/LegalPage";
+import Accessibility from "./pages/accessibility/Accessibility";
+import ShortcutsPage from "./pages/shortcuts/ShortcutsPage";
+import Plans from "./pages/plans/Plans";
 import Features from "./pages/features/Features";
 import Documentation from "./pages/documentation/Documentation";
 import { articles } from "./pages/documentation/articles";
@@ -52,6 +59,86 @@ function App() {
           <>
             <Navbar />
             <Home />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/faq"
+        element={
+          <>
+            <Navbar />
+            <FAQ />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/support"
+        element={
+          <>
+            <Navbar />
+            <Support />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/contact"
+        element={
+          <>
+            <Navbar />
+            <Contact />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/privacy"
+        element={
+          <>
+            <Navbar />
+            <LegalPage documentType="privacy" />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/terms"
+        element={
+          <>
+            <Navbar />
+            <LegalPage documentType="terms" />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/accessibility"
+        element={
+          <>
+            <Navbar />
+            <Accessibility />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/shortcuts"
+        element={
+          <>
+            <Navbar />
+            <ShortcutsPage />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/plans"
+        element={
+          <>
+            <Navbar />
+            <Plans />
             <Footer />
           </>
         }

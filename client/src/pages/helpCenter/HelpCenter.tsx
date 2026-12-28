@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { articles, searchEntries } from "./articles";
 import ArticleList from "./sections/ArticleList";
 import Topics from "./sections/Topics";
@@ -8,6 +8,12 @@ import styles from "./helpCenter.module.scss";
 const popular = ["Auto Layout", "Export", "Shortcuts"];
 
 export default function HelpCenter() {
+  useLayoutEffect(() => {
+    if (window.location.hash === "#support") {
+      document.getElementById("support")?.scrollIntoView();
+    }
+  }, []);
+
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
   const matches = !search ? articles : searchEntries.filter(({ title, category, description }) =>

@@ -8,7 +8,7 @@ import styles from "./settings.module.scss";
 import authStyles from "../auth/auth.module.scss";
 
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuthStore } from "../../stores/auth.store";
 import { nameSchema, emailSchema, passwordSchema } from "./settingsSchema";
 
@@ -509,7 +509,9 @@ function Settings() {
           <div className={styles.actions}>
             <strong>Free</strong>
             <span>Active</span>
-            <button type="button">View plans</button>
+            <Link to={"/plans"} type="button">
+              View plans
+            </Link>
           </div>
         </section>
 

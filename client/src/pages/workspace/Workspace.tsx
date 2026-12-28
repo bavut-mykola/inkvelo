@@ -85,7 +85,7 @@ function Workspace() {
       <Sidebar activeView={activeView} />
 
       {activeView === "files" ? (
-        <Files />
+        <Files folderError={error} />
       ) : (
         <section
           className={styles.content}
@@ -95,6 +95,7 @@ function Workspace() {
           <img className={styles.viewIcon} src={icon} alt="" />
           <h1 id="workspace-heading">{title}</h1>
           <p>{description}</p>
+          {error && <p role="alert">{error}</p>}
           {action && (
             <button
               type="button"

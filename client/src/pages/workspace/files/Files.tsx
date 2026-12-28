@@ -40,7 +40,7 @@ type RenamingFileData = {
   name: string;
 };
 
-function Files() {
+function Files({ folderError }: { folderError: string }) {
   const [error, setError] = useState<string>("");
 
   const [files, setFiles] = useState<FileData[]>([]);
@@ -270,6 +270,13 @@ function Files() {
     }
   }
 
+  const alerts = (
+    <>
+      {folderError && <p role="alert">{folderError}</p>}
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
@@ -280,6 +287,7 @@ function Files() {
       <h1 id="files-heading">No design files yet</h1>
 
       <p>Create your first design file to get started.</p>
+      {alerts}
 
       <button
         type="button"
@@ -394,6 +402,7 @@ function Files() {
         </div>
       </div>
 
+      {alerts}
       <section className={styles.foldersSection}>
         <h2>Folders</h2>
 
