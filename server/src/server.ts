@@ -5,9 +5,14 @@ import { router } from "./routes/auth.routes.js";
 import { accountRouter } from "./routes/accountsSetting.routes.js";
 import { workspaceRouter } from "./routes/workspace.routes.js";
 import { trashRouter } from "./routes/trash.routes.js";
+
 import { errorHandler } from "./middleware/error.middleware.js";
 
+import { startTrashCleanup } from "./utils/trashCleanup.js";
+
 const app = express();
+
+startTrashCleanup();
 
 app.use(express.json());
 app.use(cookieParser());
