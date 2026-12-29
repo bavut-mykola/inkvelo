@@ -1,4 +1,5 @@
 import Sidebar from "../../components/sidebar/Sidebar";
+import ResetPasswordModal from "../../components/modal/ResetPasswordModal";
 import lightTheme from "../../assets/icons/theme-light.svg";
 import darkTheme from "../../assets/icons/theme-dark.svg";
 import systemTheme from "../../assets/icons/theme-system.svg";
@@ -45,6 +46,7 @@ function Settings() {
   const emailFieldsRef = useRef<HTMLDivElement>(null);
 
   const [isPasswordChanging, setIsPasswordChanging] = useState<boolean>(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [password, setPassword] = useState<string>("");
   const [passwordError, setPasswordError] = useState<string>("");
 
@@ -237,7 +239,10 @@ function Settings() {
       }
       if (passwordReq?.ok === false) {
         const res = await passwordReq.json().catch(() => null);
-        if (passwordReq.status === 401 && res?.message === "invalid data") {
+        if (
+          passwordReq.status === 401 &&
+          res?.message === "Incorrect password"
+        ) {
           setCurPassError(incorrectCurrentPassword);
         } else {
           setPasswordError(res?.message || "Failed to change password.");
@@ -518,8 +523,12 @@ function Settings() {
                 {curPassError === incorrectCurrentPassword && (
                   <a
                     className={styles.forgotPassword}
-                    role="link"
-                    aria-disabled="true"
+                    href="#reset-password"
+                    aria-haspopup="dialog"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setIsResetModalOpen(true);
+                    }}
                   >
                     Forgot your password?
                   </a>
@@ -683,6 +692,12 @@ function Settings() {
           </div>
         </section>
       </div>
+      {isResetModalOpen && (
+        <ResetPasswordModal
+          email={userEmail}
+          onClose={() => setIsResetModalOpen(false)}
+        />
+      )}
     </main>
   );
 }
