@@ -15,6 +15,10 @@ function ResetPassword() {
 
   async function chngePassword(password: string) {
     if (!token) return;
+    if (password !== confirmPassword) {
+      setErrorMessage("Passwords do not match.");
+      return;
+    }
     const fallback = "Failed to reset password. Please try again.";
     setErrorMessage("");
     try {
@@ -113,6 +117,8 @@ function ResetPassword() {
                   type="password"
                   autoComplete="new-password"
                   placeholder="Confirm your new password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
                 />
               </label>
               {errorMessage && (
