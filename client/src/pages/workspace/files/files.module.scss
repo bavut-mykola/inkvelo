@@ -5,6 +5,43 @@
   color: var(--color-text-primary);
 }
 
+.trashNotice {
+  position: fixed;
+  top: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 190;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--spacing-md));
+  pointer-events: none;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px var(--spacing-md);
+    background: var(--gradient-sidebar), var(--color-surface);
+    border: 1px solid var(--glass-footer-border);
+    border-radius: var(--radius-12);
+    box-shadow: var(--shadow-sidebar);
+    text-align: left;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  img {
+    background: var(--gradient-nav-selected);
+    border-radius: 50%;
+  }
+
+  strong {
+    display: block;
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+}
+
 .toolbar {
   display: flex;
   align-items: center;

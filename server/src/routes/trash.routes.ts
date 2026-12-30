@@ -7,11 +7,12 @@ import {
   handleDeleteFile,
   handleEmptyTrash,
 } from "../controllers/trash.controller.js";
+import { requireAuth } from "../middleware/auth.middleware.js";
 
 export const trashRouter = Router();
 
-trashRouter.delete("/:fileId", handleRemoveFile);
-trashRouter.get("/files", handleGetRemovedFiles);
-trashRouter.post("/:fileId", handleRestoreFile);
-trashRouter.delete("/:fileId/permanent", handleDeleteFile);
-trashRouter.delete("/files/empty", handleEmptyTrash);
+trashRouter.delete("/:fileId", requireAuth, handleRemoveFile);
+trashRouter.get("/files", requireAuth, handleGetRemovedFiles);
+trashRouter.post("/:fileId", requireAuth, handleRestoreFile);
+trashRouter.delete("/:fileId/permanent", requireAuth, handleDeleteFile);
+trashRouter.delete("/files/empty", requireAuth, handleEmptyTrash);

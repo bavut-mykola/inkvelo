@@ -14,6 +14,7 @@ import moreIcon from "../../../assets/icons/more-icon.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
 import NameModal from "../../../components/modal/NameModal";
+import MoveToTrashModal from "../../../components/modal/MoveToTrashModal";
 
 import { useFoldersStore } from "../../../stores/folders.store";
 
@@ -99,6 +100,19 @@ function Files() {
   ];
 
   const [contextMenu, setContextMenu] = useState<null | ContextMenuData>(null);
+  const [fileToTrash, setFileToTrash] = useState<string | null>(null);
+  const [trashedFileId, setTrashedFileId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (trashedFileId === null) return;
+
+    const timer = window.setTimeout(() => setTrashedFileId(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [trashedFileId]);
+
+  function closeTrashModal() {
+    setFileToTrash(null);
+  }
 
   function openContextMenu(e: React.MouseEvent, fileId: string, index: number) {
     e.preventDefault();
@@ -270,11 +284,48 @@ function Files() {
     }
   }
 
+  async function moveToTrash(fileId: string) {
+    setError("");
+    try {
+      const res = await fetch(`/api/workspace/trash/${fileId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        setError("Failed to move file to trash");
+        throw new Error("Failed to move file to trash");
+      }
+
+      getFiles();
+      closeTrashModal();
+      setTrashedFileId(fileId);
+    } catch (error) {
+      console.log(error);
+      setError("Failed to move file to trash");
+    }
+  }
+
+  const trashNotice = (
+    <div className={styles.trashNotice} role="status">
+      {trashedFileId !== null && (
+        <div key={trashedFileId}>
+          <img src={checkIcon} alt="" />
+          <div>
+            <strong>File moved to trash</strong>
+            You can restore it within 30 days.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
       aria-labelledby="files-heading"
     >
+      {trashNotice}
       <img className={workspaceStyles.viewIcon} src={filesIcon} alt="" />
 
       <h1 id="files-heading">No design files yet</h1>
@@ -295,6 +346,7 @@ function Files() {
     </section>
   ) : (
     <section className={styles.filesContent} aria-labelledby="files-heading">
+      {trashNotice}
       <div className={styles.toolbar}>
         <input
           type="search"
@@ -512,7 +564,16 @@ function Files() {
           onDuplicate={() => {
             duplicate(contextMenu.fileId);
           }}
-          onDelete={() => {}}
+          onDelete={() => {
+            closeContextMenu();
+            setFileToTrash(contextMenu.fileId);
+          }}
+        />
+      )}
+      {fileToTrash !== null && (
+        <MoveToTrashModal
+          onClose={closeTrashModal}
+          onConfirm={() => moveToTrash(fileToTrash)}
         />
       )}
       {renamingFile !== null && (
