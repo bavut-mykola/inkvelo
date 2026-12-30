@@ -1,5 +1,7 @@
+import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 
+// setting deleted_at for file so now it's in trash
 export async function moveToTrash(accountId: string, fileId: string) {
   const result = await pool.query(
     `
@@ -68,6 +70,7 @@ export async function clearTrash(accountId: string) {
   );
 }
 
+// permanently deleting files from trash after 30 days
 export async function deleteExpiredTrashFiles() {
   await pool.query(
     `
@@ -76,4 +79,36 @@ export async function deleteExpiredTrashFiles() {
       AND NOW() - deleted_at >= INTERVAL '30 days'
     `,
   );
+}
+
+export async function moveFolderToTrash(
+  accountId: string,
+  folderId: string,
+  client: PoolClient,
+) {
+  const folderResult = await client.query(
+    `
+      UPDATE folders
+      SET deleted_at = NOW()
+      WHERE account_id = $1
+      AND id = $2
+      AND deleted_at IS NULL
+    `,
+    [accountId, folderId],
+  );
+
+  if (folderResult.rowCount === 0) return 0;
+
+  await client.query(
+    `
+      UPDATE files
+      SET deleted_at = NOW()
+      WHERE account_id = $1
+      AND folder_id = $2
+      AND deleted_at IS NULL
+    `,
+    [accountId, folderId],
+  );
+
+  return folderResult.rowCount;
 }

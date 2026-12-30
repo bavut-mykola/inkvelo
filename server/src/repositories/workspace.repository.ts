@@ -206,6 +206,7 @@ export async function duplicateFolderItem(
   newFolderId: string,
   client: PoolClient,
 ) {
+  // copying all active files from the original folder to the  new one
   const result = await client.query(
     `
       INSERT INTO files (account_id, folder_id, name, document)

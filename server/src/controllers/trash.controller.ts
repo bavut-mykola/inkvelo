@@ -5,9 +5,10 @@ import {
   emptyTrash,
   getRemovedFiles,
   removeFile,
+  removeFolder,
   restoreFile,
 } from "../services/trash.service.js";
-import { fileIdSchema } from "../schemas/trash.schema.js";
+import { fileIdSchema, folderIdSchema } from "../schemas/trash.schema.js";
 import { AppError } from "../utils/AppError.js";
 
 function fileIdResult(req: Request) {
@@ -18,6 +19,16 @@ function fileIdResult(req: Request) {
   }
 
   return fileId;
+}
+
+function folderIdResult(req: Request) {
+  const folderId = folderIdSchema.safeParse(req.params);
+
+  if (!folderId.success) {
+    throw new AppError("invalid folder id", 400);
+  }
+
+  return folderId;
 }
 
 export async function handleRemoveFile(req: Request, res: Response) {
@@ -62,6 +73,16 @@ export async function handleEmptyTrash(req: Request, res: Response) {
   const result = validateAccountAndSessionId(req);
 
   await emptyTrash(result.accountId);
+
+  return res.status(204).end();
+}
+
+export async function handleRemoveFolder(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const folderId = folderIdResult(req);
+
+  await removeFolder(result.accountId, folderId.data.folderId);
 
   return res.status(204).end();
 }

@@ -21,6 +21,7 @@ export async function createFile(accountId: string) {
 
   let number = 1;
 
+  // searching for the first free number for a new file
   while (names.includes(`Untitled ${number}`)) {
     number++;
   }
@@ -84,9 +85,12 @@ export async function duplicateDesignFile(accountId: string, id: string) {
   }
 
   let duplicateNumber = 1;
+
+  // removing the previous duplicate number from the name
   const baseName = originalFile.name.replace(/ \(\d+\)$/, "");
   let newName = baseName + ` (${duplicateNumber})`;
 
+  // generating unique duplicate name
   while (await findFileByName(accountId, newName)) {
     duplicateNumber++;
     newName = baseName + ` (${duplicateNumber})`;
@@ -124,9 +128,12 @@ export async function duplicateFolder(accountId: string, folderId: string) {
   }
 
   let duplicateNumber = 1;
+
+  // removing the previous duplicate number from the name
   const baseName = originalFolder.name.replace(/ \(\d+\)$/, "");
   let newName = baseName + ` (${duplicateNumber})`;
 
+  // generating unique duplicate name
   while (await findFolderByName(accountId, newName)) {
     duplicateNumber++;
     newName = baseName + ` (${duplicateNumber})`;

@@ -1,7 +1,9 @@
+import { pool } from "../config/db.js";
 import {
   clearTrash,
   deleteFileItem,
   getTrashFiles,
+  moveFolderToTrash,
   moveToTrash,
   restoreFileItem,
 } from "../repositories/trash.repository.js";
@@ -39,4 +41,33 @@ export async function deleteFile(accountId: string, fileId: string) {
 
 export async function emptyTrash(accountId: string) {
   await clearTrash(accountId);
+}
+
+// preventing partial folder move to trash
+export async function removeFolder(accountId: string, folderId: string) {
+  let client;
+
+  try {
+    client = await pool.connect();
+
+    await client.query(`BEGIN`);
+
+    const result = await moveFolderToTrash(accountId, folderId, client);
+
+    if (result === 0) {
+      throw new AppError("folder not found", 404);
+    }
+
+    await client.query(`COMMIT`);
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+
+    throw error;
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
 }
