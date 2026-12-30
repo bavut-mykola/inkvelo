@@ -126,7 +126,7 @@ function Files() {
     let x = e.clientX;
     let y = e.clientY;
 
-    if (!isGrid || (index + 1) % 4 === 0) {
+    if (window.innerWidth - e.clientX < 220) {
       x = e.clientX - 220;
     }
 
@@ -144,9 +144,11 @@ function Files() {
   useEffect(() => {
     if (contextMenu !== null) {
       document.addEventListener("click", closeContextMenu);
+      document.addEventListener("scroll", closeContextMenu);
 
       return () => {
         document.removeEventListener("click", closeContextMenu);
+        document.removeEventListener("scroll", closeContextMenu);
       };
     }
   }, [contextMenu]);
@@ -540,6 +542,9 @@ function Files() {
                 key={file.id}
                 className={styles.fileListRow}
                 onContextMenu={(e) => {
+                  openContextMenu(e, file.id, index);
+                }}
+                onDoubleClick={(e) => {
                   openContextMenu(e, file.id, index);
                 }}
               >

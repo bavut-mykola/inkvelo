@@ -10,6 +10,7 @@ import gridIcon from "../../../assets/icons/grid-icon.svg";
 import listIcon from "../../../assets/icons/list-icon.svg";
 import rotateCvvIcon from "../../../assets/icons/rotate-ccw-icon.svg";
 import trashIcon from "../../../assets/icons/trash-icon.svg";
+import emptyTrashIcon from "../../../assets/icons/empty-trash.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
 import MoveToTrashModal from "../../../components/modal/MoveToTrashModal";
@@ -39,6 +40,7 @@ function Trash() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [notice, setNotice] = useState<FileNotice | null>(null);
   const [fileToDelete, setFileToDelete] = useState<string | null>(null);
+  const [isEmptyTrashModalOpen, setIsEmptyTrashModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -84,9 +86,11 @@ function Trash() {
   useEffect(() => {
     if (contextMenu !== null) {
       document.addEventListener("click", closeContextMenu);
+      document.addEventListener("scroll", closeContextMenu);
 
       return () => {
         document.removeEventListener("click", closeContextMenu);
+        document.removeEventListener("scroll", closeContextMenu);
       };
     }
   }, [contextMenu]);
@@ -185,6 +189,29 @@ function Trash() {
     }
   }
 
+  async function emptyTrash() {
+    if (isDeleting) return;
+    setIsDeleting(true);
+
+    try {
+      const res = await fetch(`/api/workspace/trash/files/empty`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to empty trash");
+      }
+
+      setIsEmptyTrashModalOpen(false);
+      getFiles();
+    } catch (error) {
+      setError("Failed to empty trash");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
@@ -192,7 +219,7 @@ function Trash() {
       aria-labelledby="trash-heading"
     >
       {fileNotice}
-      <img className={workspaceStyles.viewIcon} src={trashIcon} alt="" />
+      <img className={workspaceStyles.viewIcon} src={emptyTrashIcon} alt="" />
       <h1 id="trash-heading">Your trash is empty</h1>
       <p className={styles.emptyDescription}>
         Deleted files and folders will appear here.
@@ -216,7 +243,10 @@ function Trash() {
         <button
           type="button"
           className={`${fileStyles.newFileButton} ${styles.emptyTrashButton}`}
-          onClick={(e) => animateButton(e, fileStyles.active)}
+          onClick={(e) => {
+            animateButton(e, fileStyles.active);
+            setIsEmptyTrashModalOpen(true);
+          }}
         >
           Empty trash
         </button>
@@ -345,11 +375,31 @@ function Trash() {
                   </div>
                 </article>
               ) : (
-                <article key={file.id} className={fileStyles.fileListRow}>
+                <article
+                  key={file.id}
+                  className={fileStyles.fileListRow}
+                  onContextMenu={(e) => {
+                    openContextMenu(e, file.id, index);
+                  }}
+                  onDoubleClick={(e) => {
+                    openContextMenu(e, file.id, index);
+                  }}
+                >
                   <div className={fileStyles.fileListPreview} />
                   <h3 className={fileStyles.fileListName}>{file.name}</h3>
                   <p className={fileStyles.fileListEdited}>{deletedDate}</p>
                   <span className={fileStyles.fileListSize}>—</span>
+                  <button
+                    type="button"
+                    className={fileStyles.fileMenuButton}
+                    aria-label={`Options for ${file.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openContextMenu(e, file.id, index);
+                    }}
+                  >
+                    •••
+                  </button>
                 </article>
               );
             })}
@@ -385,6 +435,14 @@ function Trash() {
           isDeleting={isDeleting}
           onClose={() => setFileToDelete(null)}
           onConfirm={() => deletePemamently(fileToDelete)}
+        />
+      )}
+      {isEmptyTrashModalOpen && (
+        <MoveToTrashModal
+          empty
+          isDeleting={isDeleting}
+          onClose={() => setIsEmptyTrashModalOpen(false)}
+          onConfirm={emptyTrash}
         />
       )}
     </section>

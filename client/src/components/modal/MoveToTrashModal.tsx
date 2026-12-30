@@ -5,6 +5,7 @@ type MoveToTrashModalProps = {
   onConfirm: () => void;
   permanent?: boolean;
   isDeleting?: boolean;
+  empty?: boolean;
 };
 
 function MoveToTrashModal({
@@ -12,8 +13,13 @@ function MoveToTrashModal({
   onConfirm,
   permanent = false,
   isDeleting = false,
+  empty = false,
 }: MoveToTrashModalProps) {
-  const action = permanent ? "Delete permanently" : "Move to trash";
+  const action = permanent
+    ? "Delete permanently"
+    : empty
+      ? "Empty trash"
+      : "Move to trash";
 
   return (
     <div className={styles.overlay}>
@@ -45,6 +51,12 @@ function MoveToTrashModal({
               This item will be permanently deleted. This
               <br />
               action cannot be undone.
+            </>
+          ) : empty ? (
+            <>
+              All items in your trash will be permanently deleted.
+              <br />
+              This action cannot be undone.
             </>
           ) : (
             <>
