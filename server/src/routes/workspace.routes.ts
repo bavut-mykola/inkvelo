@@ -8,6 +8,8 @@ import {
   handleCreateFolder,
   handleLoadFolders,
   handleDuplicateFile,
+  handleRenameFolder,
+  handleDuplicateFolder,
 } from "../controllers/workspace.controllers.js";
 
 export const workspaceRouter = Router();
@@ -18,3 +20,6 @@ workspaceRouter.patch("/files/rename", requireAuth, handleRenameFile);
 workspaceRouter.post("/folders", requireAuth, handleCreateFolder);
 workspaceRouter.get("/folders", requireAuth, handleLoadFolders);
 workspaceRouter.post("/files/duplicate", requireAuth, handleDuplicateFile);
+
+workspaceRouter.patch("/folders/rename", requireAuth, handleRenameFolder);
+workspaceRouter.post("/folders/duplicate", requireAuth, handleDuplicateFolder);

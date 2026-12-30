@@ -1,3 +1,4 @@
+import { pool } from "../config/db.js";
 import {
   addFile,
   addFolder,
@@ -9,6 +10,9 @@ import {
   renameFile,
   findFileByName,
   duplicateFile,
+  renameFolderItem,
+  getFolderById,
+  duplicateFolderItem,
 } from "../repositories/workspace.repository.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -96,4 +100,65 @@ export async function duplicateDesignFile(accountId: string, id: string) {
   );
 
   return duplicate;
+}
+
+export async function renameFolder(
+  accountId: string,
+  name: string,
+  folderId: string,
+) {
+  const result = await renameFolderItem(accountId, name, folderId);
+
+  if (result === null) {
+    throw new AppError("failed to rename folder", 401);
+  }
+
+  return result;
+}
+
+export async function duplicateFolder(accountId: string, folderId: string) {
+  const originalFolder = await getFolderById(accountId, folderId);
+
+  if (!originalFolder) {
+    throw new AppError("folder not found", 400);
+  }
+
+  let duplicateNumber = 1;
+  const baseName = originalFolder.name.replace(/ \(\d+\)$/, "");
+  let newName = baseName + ` (${duplicateNumber})`;
+
+  while (await findFolderByName(accountId, newName)) {
+    duplicateNumber++;
+    newName = baseName + ` (${duplicateNumber})`;
+  }
+
+  let client;
+  try {
+    client = await pool.connect();
+
+    await client.query(`BEGIN`);
+
+    const newFolder = await addFolder(accountId, newName, client);
+
+    await duplicateFolderItem(
+      accountId,
+      originalFolder.id,
+      newFolder.id,
+      client,
+    );
+
+    await client.query(`COMMIT`);
+
+    return newFolder;
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+
+    throw error;
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
 }

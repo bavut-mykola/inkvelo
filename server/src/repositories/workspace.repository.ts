@@ -1,3 +1,4 @@
+import { Client, type PoolClient } from "pg";
 import { pool } from "../config/db.js";
 
 export async function getFileNames(accountId: string) {
@@ -113,8 +114,12 @@ export async function duplicateFile(
   return result.rows[0];
 }
 
-export async function addFolder(accountId: string, name: string) {
-  const result = await pool.query(
+export async function addFolder(
+  accountId: string,
+  name: string,
+  client?: PoolClient,
+) {
+  const result = await (client ?? pool).query(
     `
       INSERT INTO folders (account_id, name)
       VALUES ($1, $2)
@@ -153,6 +158,70 @@ export async function getFolders(accountId: string) {
     `,
     [accountId],
   );
+
+  return result.rows;
+}
+
+export async function renameFolderItem(
+  accountId: string,
+  name: string,
+  folderId: string,
+) {
+  const result = await pool.query(
+    `
+      UPDATE folders
+      SET name = $1, updated_at = NOW()
+      WHERE id = $2
+      AND account_id = $3
+      AND deleted_at IS NULL
+      RETURNING *
+    `,
+    [name, folderId, accountId],
+  );
+
+  if (result.rowCount === 0) {
+    return null;
+  }
+
+  return result.rows;
+}
+
+export async function getFolderById(accountId: string, folderId: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM folders
+      WHERE id = $1
+      AND account_id = $2
+      AND deleted_at IS NULL
+    `,
+    [folderId, accountId],
+  );
+
+  return result.rows[0];
+}
+
+export async function duplicateFolderItem(
+  accountId: string,
+  folderId: string,
+  newFolderId: string,
+  client: PoolClient,
+) {
+  const result = await client.query(
+    `
+      INSERT INTO files (account_id, folder_id, name, document)
+      SELECT account_id, $1, name, document
+      FROM files
+      WHERE folder_id = $2
+      AND account_id = $3
+      AND deleted_at IS NULL
+      RETURNING *
+    `,
+    [newFolderId, folderId, accountId],
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
 
   return result.rows;
 }

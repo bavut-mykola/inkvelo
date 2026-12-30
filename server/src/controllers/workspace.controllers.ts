@@ -4,14 +4,18 @@ import {
   createFile,
   createFolder,
   duplicateDesignFile,
+  duplicateFolder,
   getUserFiles,
   loadFolders,
+  renameFolder,
   renameUserFile,
 } from "../services/workspace.service.js";
 import {
   createFolderSchema,
   renameFileSchema,
   duplicateFileSchema,
+  renameFolderScheme,
+  duplicateFolderSchema,
 } from "../schemas/workspace.schemas.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -86,6 +90,41 @@ export async function handleDuplicateFile(req: Request, res: Response) {
   const duplicateResult = await duplicateDesignFile(
     result.accountId,
     fileIdResult.data.fileId,
+  );
+
+  return res.status(201).json(duplicateResult);
+}
+
+export async function handleRenameFolder(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const folderResult = renameFolderScheme.safeParse(req.body);
+
+  if (!folderResult.success) {
+    throw new AppError("invalid data", 400);
+  }
+
+  const renameResult = await renameFolder(
+    result.accountId,
+    folderResult.data.name,
+    folderResult.data.folderId,
+  );
+
+  return res.status(200).json(renameResult);
+}
+
+export async function handleDuplicateFolder(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const folderIdResult = duplicateFolderSchema.safeParse(req.body);
+
+  if (!folderIdResult.success) {
+    throw new AppError("invalid or no folder id", 400);
+  }
+
+  const duplicateResult = await duplicateFolder(
+    result.accountId,
+    folderIdResult.data.folderId,
   );
 
   return res.status(201).json(duplicateResult);

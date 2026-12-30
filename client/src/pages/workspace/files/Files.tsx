@@ -21,6 +21,7 @@ import trashIcon from "../../../assets/icons/trash-icon.svg";
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
 import NameModal from "../../../components/modal/NameModal";
 import MoveToTrashModal from "../../../components/modal/MoveToTrashModal";
+import openFolderIcon from "../../../assets/icons/folder-open-icon.svg";
 
 import { useFoldersStore } from "../../../stores/folders.store";
 
@@ -37,7 +38,8 @@ export type FileData = {
 };
 
 type ContextMenuData = {
-  fileId: string;
+  itemId: string;
+  type: "file" | "folder";
   x: number;
   y: number;
 };
@@ -45,6 +47,7 @@ type ContextMenuData = {
 type RenamingFileData = {
   id: string;
   name: string;
+  type: "file" | "folder";
 };
 
 function Files() {
@@ -120,7 +123,11 @@ function Files() {
     setFileToTrash(null);
   }
 
-  function openContextMenu(e: React.MouseEvent, fileId: string, index: number) {
+  function openContextMenu(
+    e: React.MouseEvent,
+    itemId: string,
+    type: "file" | "folder",
+  ) {
     e.preventDefault();
 
     let x = e.clientX;
@@ -134,7 +141,7 @@ function Files() {
       y = e.clientY - 220;
     }
 
-    setContextMenu({ fileId: fileId, x: x, y: y });
+    setContextMenu({ itemId: itemId, type: type, x: x, y: y });
   }
 
   function closeContextMenu() {
@@ -160,11 +167,14 @@ function Files() {
   function openRenameModal() {
     if (contextMenu === null) return;
 
-    const file = files.find((f) => f.id === contextMenu.fileId);
+    const item =
+      contextMenu.type === "file"
+        ? files.find((f) => f.id === contextMenu.itemId)
+        : folders.find((f) => f.id === contextMenu.itemId);
 
-    if (!file) return;
+    if (!item) return;
 
-    setRenamingFile({ id: file.id, name: file.name });
+    setRenamingFile({ id: item.id, name: item.name, type: contextMenu.type });
 
     closeContextMenu();
   }
@@ -473,7 +483,14 @@ function Files() {
               <article key={folder.id} className={styles.folderCard}>
                 <div className={styles.folderHeader}>
                   <img src={folderIcon} alt="" />
-                  <img src={moreIcon} alt="" />
+                  <img
+                    src={moreIcon}
+                    alt=""
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openContextMenu(e, folder.id, "folder");
+                    }}
+                  />
                 </div>
                 <h3>{folder.name}</h3>
                 <p>
@@ -489,15 +506,15 @@ function Files() {
         <h2>Design files</h2>
         {isGrid ? (
           <div className={styles.filesGrid}>
-            {sortedFiles.map((file, index) => (
+            {sortedFiles.map((file) => (
               <article
                 key={file.id}
                 className={styles.fileCard}
                 onContextMenu={(e) => {
-                  openContextMenu(e, file.id, index);
+                  openContextMenu(e, file.id, "file");
                 }}
                 onDoubleClick={(e) => {
-                  openContextMenu(e, file.id, index);
+                  openContextMenu(e, file.id, "file");
                 }}
               >
                 <div className={styles.filePreview}></div>
@@ -518,7 +535,7 @@ function Files() {
                     aria-label={`Options for ${file.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      openContextMenu(e, file.id, index);
+                      openContextMenu(e, file.id, "file");
                     }}
                   >
                     •••
@@ -537,15 +554,15 @@ function Files() {
               <span></span>
             </div>
 
-            {sortedFiles.map((file, index) => (
+            {sortedFiles.map((file) => (
               <article
                 key={file.id}
                 className={styles.fileListRow}
                 onContextMenu={(e) => {
-                  openContextMenu(e, file.id, index);
+                  openContextMenu(e, file.id, "file");
                 }}
                 onDoubleClick={(e) => {
-                  openContextMenu(e, file.id, index);
+                  openContextMenu(e, file.id, "file");
                 }}
               >
                 <div className={styles.fileListPreview}></div>
@@ -564,7 +581,7 @@ function Files() {
                   aria-label={`Options for ${file.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    openContextMenu(e, file.id, index);
+                    openContextMenu(e, file.id, "file");
                   }}
                 >
                   •••
@@ -578,33 +595,54 @@ function Files() {
         <FileContextMenu
           x={contextMenu.x}
           y={contextMenu.y}
-          items={[
-            {
-              label: "Open",
-              icon: externalLinkIcon,
-              onClick: () => {},
-            },
-            {
-              label: "Rename",
-              icon: pencilIcon,
-              onClick: openRenameModal,
-            },
-            {
-              label: "Duplicate",
-              icon: copyIcon,
-              onClick: () => duplicate(contextMenu.fileId),
-            },
-            {
-              label: "Move to trash",
-              icon: trashIcon,
-              onClick: () => {
-                closeContextMenu();
-                setFileToTrash(contextMenu.fileId);
-              },
-              danger: true,
-              divider: true,
-            },
-          ]}
+          items={
+            contextMenu.type === "file"
+              ? [
+                  {
+                    label: "Open",
+                    icon: externalLinkIcon,
+                    onClick: () => {},
+                  },
+                  {
+                    label: "Rename",
+                    icon: pencilIcon,
+                    onClick: openRenameModal,
+                  },
+                  {
+                    label: "Duplicate",
+                    icon: copyIcon,
+                    onClick: () => duplicate(contextMenu.itemId),
+                  },
+                  {
+                    label: "Move to trash",
+                    icon: trashIcon,
+                    onClick: () => {
+                      closeContextMenu();
+                      setFileToTrash(contextMenu.itemId);
+                    },
+                    danger: true,
+                    divider: true,
+                  },
+                ]
+              : [
+                  { label: "Open", icon: openFolderIcon, onClick: () => {} },
+                  {
+                    label: "Rename",
+                    icon: pencilIcon,
+                    onClick: openRenameModal,
+                  },
+                  { label: "Duplicate", icon: copyIcon, onClick: () => {} },
+                  {
+                    label: "Move to trash",
+                    icon: trashIcon,
+                    onClick: () => {
+                      () => {};
+                    },
+                    danger: true,
+                    divider: true,
+                  },
+                ]
+          }
         />
       )}
       {fileToTrash !== null && (
