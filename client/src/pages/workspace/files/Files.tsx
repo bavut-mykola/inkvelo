@@ -313,7 +313,12 @@ function Files() {
   }
 
   const trashNotice = (
-    <div className={styles.trashNotice} role="status">
+    <div
+      className={styles.trashNotice}
+      role={error ? "alert" : "status"}
+      style={error ? { zIndex: 201 } : undefined}
+    >
+      {error && <div style={{ color: "var(--color-danger)" }}>{error}</div>}
       {trashedFileId !== null && (
         <div key={trashedFileId}>
           <img src={checkIcon} alt="" />

@@ -1,5 +1,4 @@
 import styles from "./fileContextMenu.module.scss";
-import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 
 type FileContextMenuProps = {

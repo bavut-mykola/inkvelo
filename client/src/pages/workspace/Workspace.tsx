@@ -5,6 +5,7 @@ import assetsIcon from "../../assets/icons/empty-assets.svg";
 import trashIcon from "../../assets/icons/empty-trash.svg";
 import newItemIcon from "../../assets/icons/new-item-icon.svg";
 import styles from "./workspace.module.scss";
+import fileStyles from "./files/files.module.scss";
 import Sidebar, { type WorkspaceView } from "../../components/sidebar/Sidebar";
 import { animateButton } from "../../utils/buttonAnimation";
 import { useFoldersStore } from "../../stores/folders.store";
@@ -85,6 +86,15 @@ function Workspace() {
   return (
     <main className={styles.workspace}>
       <Sidebar activeView={activeView} />
+      {error && (
+        <div
+          className={fileStyles.trashNotice}
+          role="alert"
+          style={{ top: "auto", bottom: "var(--spacing-lg)" }}
+        >
+          <div style={{ color: "var(--color-danger)" }}>{error}</div>
+        </div>
+      )}
 
       {activeView === "files" ? (
         <Files />
