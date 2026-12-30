@@ -29,16 +29,43 @@
     color: var(--color-text-secondary);
   }
 
+  &[role="status"] > div {
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-18);
+    line-height: var(--line-height-normal);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: trashNotice 4s ease-in-out;
+    }
+  }
+
   img {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     background: var(--gradient-nav-selected);
     border-radius: 50%;
   }
 
   strong {
     display: block;
+    margin-bottom: var(--spacing-xs);
     font-size: 15px;
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
+  }
+}
+
+@keyframes trashNotice {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  8%, 92% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

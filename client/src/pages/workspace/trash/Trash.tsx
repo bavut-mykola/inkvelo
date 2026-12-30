@@ -12,6 +12,7 @@ import rotateCvvIcon from "../../../assets/icons/rotate-ccw-icon.svg";
 import trashIcon from "../../../assets/icons/trash-icon.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
+import MoveToTrashModal from "../../../components/modal/MoveToTrashModal";
 
 const sortOptions = ["Recently deleted", "Oldest deleted"] as const;
 
@@ -19,6 +20,12 @@ type ContextMenuData = {
   fileId: string;
   x: number;
   y: number;
+};
+
+type FileNotice = {
+  fileId: string;
+  title: string;
+  description: string;
 };
 
 function Trash() {
@@ -30,6 +37,16 @@ function Trash() {
   const [files, setFiles] = useState<FileData[]>([]);
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [notice, setNotice] = useState<FileNotice | null>(null);
+  const [fileToDelete, setFileToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (notice === null) return;
+
+    const timer = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const query = search.trim().toLowerCase();
   const visibleFiles = files
@@ -101,12 +118,80 @@ function Trash() {
   if (isLoading) return null;
   if (error) return <p role="alert">{error}</p>;
 
+  async function restoreFile(fileId: string) {
+    try {
+      const res = await fetch(`/api/workspace/trash/${fileId}`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("failed to restore file");
+      }
+
+      closeContextMenu();
+      setNotice({
+        fileId,
+        title: "File restored",
+        description: "You can find it in All Files.",
+      });
+      getFiles();
+    } catch (error) {
+      setError("failed to resore file");
+      console.log(error);
+    }
+  }
+
+  const fileNotice = (
+    <div className={fileStyles.trashNotice} role="status">
+      {notice !== null && (
+        <div key={notice.fileId}>
+          <img src={checkIcon} alt="" />
+          <div>
+            <strong>{notice.title}</strong>
+            {notice.description}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  async function deletePemamently(fileId: string) {
+    if (isDeleting) return;
+    setIsDeleting(true);
+
+    try {
+      const res = await fetch(`/api/workspace/trash/${fileId}/permanent`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to delete file from trash");
+      }
+
+      setFileToDelete(null);
+      setNotice({
+        fileId,
+        title: "File permanently deleted",
+        description: "This file can no longer be restored.",
+      });
+      getFiles();
+    } catch (error) {
+      setError("Failed to delete file from trash");
+      console.log(error);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return files.length === 0 ? (
     <section
       className={workspaceStyles.content}
       data-view="trash"
       aria-labelledby="trash-heading"
     >
+      {fileNotice}
       <img className={workspaceStyles.viewIcon} src={trashIcon} alt="" />
       <h1 id="trash-heading">Your trash is empty</h1>
       <p className={styles.emptyDescription}>
@@ -118,6 +203,7 @@ function Trash() {
       className={fileStyles.filesContent}
       aria-labelledby="trash-heading"
     >
+      {fileNotice}
       <div className={`${fileStyles.toolbar} ${styles.trashToolbar}`}>
         <input
           type="search"
@@ -275,15 +361,30 @@ function Trash() {
           x={contextMenu?.x}
           y={contextMenu?.y}
           items={[
-            { label: "Restore", onClick: () => {}, icon: rotateCvvIcon },
+            {
+              label: "Restore",
+              onClick: () => restoreFile(contextMenu.fileId),
+              icon: rotateCvvIcon,
+            },
             {
               label: "Delete forever",
-              onClick: () => {},
+              onClick: () => {
+                setFileToDelete(contextMenu.fileId);
+                closeContextMenu();
+              },
               danger: true,
               divider: true,
               icon: trashIcon,
             },
           ]}
+        />
+      )}
+      {fileToDelete !== null && (
+        <MoveToTrashModal
+          permanent
+          isDeleting={isDeleting}
+          onClose={() => setFileToDelete(null)}
+          onConfirm={() => deletePemamently(fileToDelete)}
         />
       )}
     </section>

@@ -3,9 +3,18 @@ import styles from "./renameModal.module.scss";
 type MoveToTrashModalProps = {
   onClose: () => void;
   onConfirm: () => void;
+  permanent?: boolean;
+  isDeleting?: boolean;
 };
 
-function MoveToTrashModal({ onClose, onConfirm }: MoveToTrashModalProps) {
+function MoveToTrashModal({
+  onClose,
+  onConfirm,
+  permanent = false,
+  isDeleting = false,
+}: MoveToTrashModalProps) {
+  const action = permanent ? "Delete permanently" : "Move to trash";
+
   return (
     <div className={styles.overlay}>
       <div
@@ -15,24 +24,35 @@ function MoveToTrashModal({ onClose, onConfirm }: MoveToTrashModalProps) {
         aria-labelledby="trash-title"
         aria-describedby="trash-description"
         onKeyDown={(e) => {
-          if (e.key === "Escape") onClose();
+          if (e.key === "Escape" && !isDeleting) onClose();
         }}
       >
         <div className={styles.header}>
-          <h2 id="trash-title">Move to trash?</h2>
+          <h2 id="trash-title">{action}?</h2>
           <button
             type="button"
             className={styles.closeButton}
             aria-label="Close"
+            disabled={isDeleting}
             onClick={onClose}
           >
             ×
           </button>
         </div>
         <p id="trash-description" className={styles.description}>
-          Are you sure you want to move this item to trash?
-          <br />
-          You can restore it within 30 days.
+          {permanent ? (
+            <>
+              This item will be permanently deleted. This
+              <br />
+              action cannot be undone.
+            </>
+          ) : (
+            <>
+              Are you sure you want to move this item to trash?
+              <br />
+              You can restore it within 30 days.
+            </>
+          )}
         </p>
         <div
           className={styles.actions}
@@ -41,6 +61,7 @@ function MoveToTrashModal({ onClose, onConfirm }: MoveToTrashModalProps) {
           <button
             type="button"
             className={styles.cancelButton}
+            disabled={isDeleting}
             onClick={onClose}
             autoFocus
           >
@@ -52,11 +73,11 @@ function MoveToTrashModal({ onClose, onConfirm }: MoveToTrashModalProps) {
             style={{
               background: "var(--color-danger)",
               borderColor: "var(--color-danger)",
-              opacity: 1,
             }}
             onClick={onConfirm}
+            disabled={isDeleting}
           >
-            Move to trash
+            {action}
           </button>
         </div>
       </div>
