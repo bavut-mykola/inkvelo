@@ -1,0 +1,17 @@
+section p.emptyDescription {
+  font-family: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.trashHeader {
+  flex-wrap: wrap;
+}
+
+.trashToolbar {
+  flex-wrap: wrap;
+}
+
+.emptyTrashButton {
+  width: 310px;
+  max-width: 100%;
+}

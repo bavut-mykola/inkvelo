@@ -7,7 +7,7 @@ import { useAuthStore } from "../../stores/auth.store";
 import clockIcon from "../../assets/icons/clock-icon-.svg";
 import filesIcon from "../../assets/icons/files-icon.svg";
 import imageIcon from "../../assets/icons/image-icon.svg";
-import trashIcon from "../../assets/icons/trash-icon.svg";
+import trashIcon from "../../assets/icons/trash-section-icon.svg";
 import folderIcon from "../../assets/icons/folder-icon.svg";
 import moreIcon from "../../assets/icons/more-icon.svg";
 import addFolderIcon from "../../assets/icons/add-folder-icon.svg";

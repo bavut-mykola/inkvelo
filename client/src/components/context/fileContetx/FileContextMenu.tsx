@@ -1,26 +1,22 @@
 import styles from "./fileContextMenu.module.scss";
-
-import externalLinkIcon from "../../../assets/icons/external-link-icon.svg";
-import pencilIcon from "../../../assets/icons/pencil-icon.svg";
-import copyIcon from "../../../assets/icons/copy-icon.svg";
+import { useState } from "react";
+import { Fragment } from "react/jsx-runtime";
 
 type FileContextMenuProps = {
   x: number;
   y: number;
-  onOpen: () => void;
-  onRename: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
+  items: ContextMenuItem[];
 };
 
-function FileContextMenu({
-  x,
-  y,
-  onOpen,
-  onRename,
-  onDuplicate,
-  onDelete,
-}: FileContextMenuProps) {
+type ContextMenuItem = {
+  label: string;
+  icon?: string;
+  onClick: () => void;
+  danger?: boolean;
+  divider?: boolean;
+};
+
+function FileContextMenu({ x, y, items }: FileContextMenuProps) {
   return (
     <div
       className={styles.contextMenu}
@@ -28,26 +24,19 @@ function FileContextMenu({
       onContextMenu={(e) => e.preventDefault()}
       onClick={(e) => e.stopPropagation()}
     >
-      <button type="button" onClick={onOpen}>
-        <img src={externalLinkIcon} alt="" />
-        Open
-      </button>
-
-      <button type="button" onClick={onRename}>
-        <img src={pencilIcon} alt="" />
-        Rename
-      </button>
-
-      <button type="button" onClick={onDuplicate}>
-        <img src={copyIcon} alt="" />
-        Duplicate
-      </button>
-
-      <div className={styles.divider} />
-
-      <button type="button" className={styles.deleteButton} onClick={onDelete}>
-        Move to trash
-      </button>
+      {items.map((item) => (
+        <Fragment key={item.label}>
+          {item.divider && <div className={styles.divider}></div>}
+          <button
+            type="button"
+            onClick={item.onClick}
+            className={item.danger ? styles.deleteButton : ""}
+          >
+            {item.icon && <img src={item.icon} />}
+            {item.label}
+          </button>
+        </Fragment>
+      ))}
     </div>
   );
 }

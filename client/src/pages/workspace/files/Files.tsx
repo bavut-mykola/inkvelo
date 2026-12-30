@@ -3,6 +3,11 @@ import workspaceStyles from "../workspace.module.scss";
 
 import filesIcon from "../../../assets/icons/empty-files.svg";
 import newItemIcon from "../../../assets/icons/new-item-icon.svg";
+
+import externalLinkIcon from "../../../assets/icons/external-link-icon.svg";
+import pencilIcon from "../../../assets/icons/pencil-icon.svg";
+import copyIcon from "../../../assets/icons/copy-icon.svg";
+
 import { animateButton } from "../../../utils/buttonAnimation";
 import { useState, useEffect } from "react";
 
@@ -11,6 +16,7 @@ import gridIcon from "../../../assets/icons/grid-icon.svg";
 import listIcon from "../../../assets/icons/list-icon.svg";
 import folderIcon from "../../../assets/icons/folder-icon-folders.svg";
 import moreIcon from "../../../assets/icons/more-icon.svg";
+import trashIcon from "../../../assets/icons/trash-icon.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
 import NameModal from "../../../components/modal/NameModal";
@@ -483,6 +489,9 @@ function Files() {
                 onContextMenu={(e) => {
                   openContextMenu(e, file.id, index);
                 }}
+                onDoubleClick={(e) => {
+                  openContextMenu(e, file.id, index);
+                }}
               >
                 <div className={styles.filePreview}></div>
 
@@ -559,15 +568,33 @@ function Files() {
         <FileContextMenu
           x={contextMenu.x}
           y={contextMenu.y}
-          onOpen={() => {}}
-          onRename={openRenameModal}
-          onDuplicate={() => {
-            duplicate(contextMenu.fileId);
-          }}
-          onDelete={() => {
-            closeContextMenu();
-            setFileToTrash(contextMenu.fileId);
-          }}
+          items={[
+            {
+              label: "Open",
+              icon: externalLinkIcon,
+              onClick: () => {},
+            },
+            {
+              label: "Rename",
+              icon: pencilIcon,
+              onClick: openRenameModal,
+            },
+            {
+              label: "Duplicate",
+              icon: copyIcon,
+              onClick: () => duplicate(contextMenu.fileId),
+            },
+            {
+              label: "Move to trash",
+              icon: trashIcon,
+              onClick: () => {
+                closeContextMenu();
+                setFileToTrash(contextMenu.fileId);
+              },
+              danger: true,
+              divider: true,
+            },
+          ]}
         />
       )}
       {fileToTrash !== null && (

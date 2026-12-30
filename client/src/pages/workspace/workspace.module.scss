@@ -119,8 +119,7 @@
     position: sticky;
     top: 25px;
     align-self: flex-start;
-    min-height: calc(100svh - 48px - var(--spacing-2xl));
-    margin-bottom: var(--spacing-2xl);
+    min-height: calc(100svh - 48px);
 
     > section {
       margin-bottom: var(--spacing-md);

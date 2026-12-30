@@ -476,6 +476,11 @@
   white-space: nowrap;
 }
 
+.filesListHeader > span:nth-child(4),
+.fileListSize {
+  text-align: center;
+}
+
 .fileListEdited,
 .fileListSize {
   color: var(--color-text-secondary);

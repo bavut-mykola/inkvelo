@@ -10,6 +10,8 @@ import { animateButton } from "../../utils/buttonAnimation";
 import { useFoldersStore } from "../../stores/folders.store";
 
 import Files from "./files/Files";
+import Trash from "./trash/Trash";
+
 import { useEffect, useState } from "react";
 
 const views = {
@@ -86,6 +88,8 @@ function Workspace() {
 
       {activeView === "files" ? (
         <Files />
+      ) : activeView === "trash" ? (
+        <Trash />
       ) : (
         <section
           className={styles.content}
