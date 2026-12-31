@@ -264,6 +264,31 @@ function Trash() {
     }
   }
 
+  async function restoreAllTrash() {
+    try {
+      const res = await fetch(`/api/workspace/trash/restore/all`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to restore items from trash");
+      }
+
+      folders.forEach((folder) => {
+        addFolder({ ...folder, deleted_at: null });
+      });
+      setNotice({
+        itemId: "restore-all",
+        title: "All items restored",
+        description: "You can find them in All Files.",
+      });
+      getFiles();
+    } catch (error) {
+      setError("Failed to restore items from trash");
+    }
+  }
+
   return files.length === 0 && folders.length === 0 ? (
     <section
       className={workspaceStyles.content}
@@ -296,7 +321,10 @@ function Trash() {
           <button
             type="button"
             className={`${fileStyles.newFileButton} ${styles.restoreAllButton}`}
-            onClick={(e) => animateButton(e, fileStyles.active)}
+            onClick={(e) => {
+              animateButton(e, fileStyles.active);
+              restoreAllTrash();
+            }}
           >
             <img src={rotateCvvIcon} alt="" />
             Restore all
