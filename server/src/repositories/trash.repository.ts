@@ -126,7 +126,7 @@ export async function getTrashFolders(accountId: string) {
   return result.rows;
 }
 
-export async function restoreFolderItem(
+async function getDeletedFolderDate(
   accountId: string,
   folderId: string,
   client: PoolClient,
@@ -142,10 +142,22 @@ export async function restoreFolderItem(
   );
 
   if (deletedDateResult.rows.length === 0) {
-    return 0;
+    return null;
   }
 
-  const deletedDate = deletedDateResult.rows[0].deleted_at;
+  return deletedDateResult.rows[0].deleted_at;
+}
+
+export async function restoreFolderItem(
+  accountId: string,
+  folderId: string,
+  client: PoolClient,
+) {
+  const deletedDate = await getDeletedFolderDate(accountId, folderId, client);
+
+  if (deletedDate === null) {
+    return 0;
+  }
 
   await client.query(
     `
@@ -171,4 +183,48 @@ export async function restoreFolderItem(
   );
 
   return restoredFolder.rowCount;
+}
+
+export async function deleteFolderItem(
+  accountId: string,
+  folderId: string,
+  client: PoolClient,
+) {
+  const deletedDate = await getDeletedFolderDate(accountId, folderId, client);
+
+  if (deletedDate === null) {
+    return 0;
+  }
+
+  await client.query(
+    `
+      DELETE FROM files
+      WHERE folder_id = $1
+      AND account_id = $2
+      AND deleted_at = $3
+    `,
+    [folderId, accountId, deletedDate],
+  );
+
+  await client.query(
+    `
+      UPDATE files
+      SET folder_id = NULL
+      WHERE account_id = $1
+      AND folder_id = $2
+    `,
+    [accountId, folderId],
+  );
+
+  const deletedFolder = await client.query(
+    `
+      DELETE FROM folders
+      WHERE account_id = $1
+      AND id = $2
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId, folderId],
+  );
+
+  return deletedFolder.rowCount;
 }

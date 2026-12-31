@@ -9,6 +9,7 @@ import {
   handleRemoveFolder,
   handleGetRemovedFolders,
   handleRestoreFolder,
+  handleDeleteFolder,
 } from "../controllers/trash.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 
@@ -23,3 +24,8 @@ trashRouter.delete("/files/empty", requireAuth, handleEmptyTrash);
 trashRouter.delete("/folders/:folderId", requireAuth, handleRemoveFolder);
 trashRouter.get("/folders", requireAuth, handleGetRemovedFolders);
 trashRouter.post("/folders/:folderId", requireAuth, handleRestoreFolder);
+trashRouter.delete(
+  "/folders/:folderId/permanent",
+  requireAuth,
+  handleDeleteFolder,
+);

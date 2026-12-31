@@ -1,7 +1,9 @@
+import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import {
   clearTrash,
   deleteFileItem,
+  deleteFolderItem,
   getTrashFiles,
   getTrashFolders,
   moveFolderToTrash,
@@ -45,16 +47,21 @@ export async function emptyTrash(accountId: string) {
   await clearTrash(accountId);
 }
 
-// preventing partial folder move to trash
-export async function removeFolder(accountId: string, folderId: string) {
+async function trashFolderTransaction(
+  accountId: string,
+  folderId: string,
+  action: (
+    accountId: string,
+    folderId: string,
+    client: PoolClient,
+  ) => Promise<number | null>,
+) {
   let client;
-
   try {
     client = await pool.connect();
-
     await client.query(`BEGIN`);
 
-    const result = await moveFolderToTrash(accountId, folderId, client);
+    const result = await action(accountId, folderId, client);
 
     if (result === 0) {
       throw new AppError("folder not found", 404);
@@ -72,6 +79,11 @@ export async function removeFolder(accountId: string, folderId: string) {
       client.release();
     }
   }
+}
+
+// preventing partial folder move to trash
+export async function removeFolder(accountId: string, folderId: string) {
+  await trashFolderTransaction(accountId, folderId, moveFolderToTrash);
 }
 
 export async function getRemovedFolders(accountId: string) {
@@ -81,28 +93,9 @@ export async function getRemovedFolders(accountId: string) {
 }
 
 export async function restoreFolder(accountId: string, folderId: string) {
-  let client;
-  try {
-    client = await pool.connect();
+  await trashFolderTransaction(accountId, folderId, restoreFolderItem);
+}
 
-    await client.query(`BEGIN`);
-
-    const result = await restoreFolderItem(accountId, folderId, client);
-
-    if (result === 0) {
-      throw new AppError("folder not found", 404);
-    }
-
-    await client.query(`COMMIT`);
-  } catch (error) {
-    if (client) {
-      await client.query(`ROLLBACK`);
-    }
-
-    throw error;
-  } finally {
-    if (client) {
-      client.release();
-    }
-  }
+export async function deleteFolder(accountId: string, folderId: string) {
+  await trashFolderTransaction(accountId, folderId, deleteFolderItem);
 }

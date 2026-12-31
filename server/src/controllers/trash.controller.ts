@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { validateAccountAndSessionId } from "./accountSettings.controllers.js";
 import {
   deleteFile,
+  deleteFolder,
   emptyTrash,
   getRemovedFiles,
   getRemovedFolders,
@@ -12,7 +13,6 @@ import {
 } from "../services/trash.service.js";
 import { fileIdSchema, folderIdSchema } from "../schemas/trash.schema.js";
 import { AppError } from "../utils/AppError.js";
-import { validateSession } from "../services/session.service.js";
 
 function fileIdResult(req: Request) {
   const fileId = fileIdSchema.safeParse(req.params);
@@ -21,7 +21,7 @@ function fileIdResult(req: Request) {
     throw new AppError("invalid file id", 400);
   }
 
-  return fileId;
+  return fileId.data.fileId;
 }
 
 function folderIdResult(req: Request) {
@@ -31,17 +31,26 @@ function folderIdResult(req: Request) {
     throw new AppError("invalid folder id", 400);
   }
 
-  return folderId;
+  return folderId.data.folderId;
+}
+
+async function handleTrashAction(
+  req: Request,
+  res: Response,
+  validateId: (req: Request) => string,
+  action: (accountId: string, itemId: string) => Promise<void>,
+) {
+  const result = validateAccountAndSessionId(req);
+
+  const itemId = validateId(req);
+
+  await action(result.accountId, itemId);
+
+  return res.status(204).end();
 }
 
 export async function handleRemoveFile(req: Request, res: Response) {
-  const result = validateAccountAndSessionId(req);
-
-  const fileId = fileIdResult(req);
-
-  await removeFile(result.accountId, fileId.data.fileId);
-
-  return res.status(204).end();
+  return handleTrashAction(req, res, fileIdResult, removeFile);
 }
 
 export async function handleGetRemovedFiles(req: Request, res: Response) {
@@ -53,23 +62,11 @@ export async function handleGetRemovedFiles(req: Request, res: Response) {
 }
 
 export async function handleRestoreFile(req: Request, res: Response) {
-  const result = validateAccountAndSessionId(req);
-
-  const fileId = fileIdResult(req);
-
-  await restoreFile(result.accountId, fileId.data.fileId);
-
-  return res.status(204).end();
+  await handleTrashAction(req, res, fileIdResult, restoreFile);
 }
 
 export async function handleDeleteFile(req: Request, res: Response) {
-  const result = validateAccountAndSessionId(req);
-
-  const fileId = fileIdResult(req);
-
-  await deleteFile(result.accountId, fileId.data.fileId);
-
-  return res.status(204).end();
+  await handleTrashAction(req, res, fileIdResult, deleteFile);
 }
 
 export async function handleEmptyTrash(req: Request, res: Response) {
@@ -81,13 +78,7 @@ export async function handleEmptyTrash(req: Request, res: Response) {
 }
 
 export async function handleRemoveFolder(req: Request, res: Response) {
-  const result = validateAccountAndSessionId(req);
-
-  const folderId = folderIdResult(req);
-
-  await removeFolder(result.accountId, folderId.data.folderId);
-
-  return res.status(204).end();
+  await handleTrashAction(req, res, folderIdResult, removeFolder);
 }
 
 export async function handleGetRemovedFolders(req: Request, res: Response) {
@@ -99,11 +90,9 @@ export async function handleGetRemovedFolders(req: Request, res: Response) {
 }
 
 export async function handleRestoreFolder(req: Request, res: Response) {
-  const result = validateAccountAndSessionId(req);
+  await handleTrashAction(req, res, folderIdResult, restoreFolder);
+}
 
-  const folderId = folderIdResult(req);
-
-  await restoreFolder(result.accountId, folderId.data.folderId);
-
-  return res.status(204).end();
+export async function handleDeleteFolder(req: Request, res: Response) {
+  await handleTrashAction(req, res, folderIdResult, deleteFolder);
 }
