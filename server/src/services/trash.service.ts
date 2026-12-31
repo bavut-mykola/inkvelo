@@ -9,6 +9,7 @@ import {
   getTrashFolders,
   moveFolderToTrash,
   moveToTrash,
+  restoreAll,
   restoreFileItem,
   restoreFolderItem,
 } from "../repositories/trash.repository.js";
@@ -129,6 +130,30 @@ export async function cleanupExpiredTrash() {
     await client.query(`BEGIN`);
 
     await deleteExpiredTrashFiles(client);
+
+    await client.query(`COMMIT`);
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+
+    throw error;
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
+}
+
+export async function restoreAllTrash(accountId: string) {
+  let client;
+
+  try {
+    client = await pool.connect();
+
+    await client.query(`BEGIN`);
+
+    await restoreAll(accountId, client);
 
     await client.query(`COMMIT`);
   } catch (error) {

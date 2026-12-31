@@ -8,6 +8,7 @@ import {
   getRemovedFolders,
   removeFile,
   removeFolder,
+  restoreAllTrash,
   restoreFile,
   restoreFolder,
 } from "../services/trash.service.js";
@@ -49,6 +50,18 @@ async function handleTrashAction(
   return res.status(204).end();
 }
 
+async function handleAllTrashAction(
+  req: Request,
+  res: Response,
+  action: (accountId: string) => Promise<void>,
+) {
+  const result = validateAccountAndSessionId(req);
+
+  await action(result.accountId);
+
+  return res.status(204).end();
+}
+
 export async function handleRemoveFile(req: Request, res: Response) {
   return handleTrashAction(req, res, fileIdResult, removeFile);
 }
@@ -70,11 +83,7 @@ export async function handleDeleteFile(req: Request, res: Response) {
 }
 
 export async function handleEmptyTrash(req: Request, res: Response) {
-  const result = validateAccountAndSessionId(req);
-
-  await emptyTrash(result.accountId);
-
-  return res.status(204).end();
+  await handleAllTrashAction(req, res, emptyTrash);
 }
 
 export async function handleRemoveFolder(req: Request, res: Response) {
@@ -95,4 +104,8 @@ export async function handleRestoreFolder(req: Request, res: Response) {
 
 export async function handleDeleteFolder(req: Request, res: Response) {
   await handleTrashAction(req, res, folderIdResult, deleteFolder);
+}
+
+export async function handleRestoreAllTrash(req: Request, res: Response) {
+  await handleAllTrashAction(req, res, restoreAllTrash);
 }

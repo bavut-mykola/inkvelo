@@ -255,3 +255,25 @@ export async function deleteFolderItem(
 
   return deletedFolder.rowCount;
 }
+
+export async function restoreAll(accountId: string, client: PoolClient) {
+  await client.query(
+    `
+      UPDATE files
+      SET deleted_at = NULL
+      WHERE account_id = $1
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId],
+  );
+
+  await client.query(
+    `
+      UPDATE folders
+      SET deleted_at = NULL
+      WHERE account_id = $1
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId],
+  );
+}
