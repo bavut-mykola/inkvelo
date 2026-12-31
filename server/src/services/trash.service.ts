@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import {
   clearTrash,
+  deleteExpiredTrashFiles,
   deleteFileItem,
   deleteFolderItem,
   getTrashFiles,
@@ -44,7 +45,26 @@ export async function deleteFile(accountId: string, fileId: string) {
 }
 
 export async function emptyTrash(accountId: string) {
-  await clearTrash(accountId);
+  let client;
+  try {
+    client = await pool.connect();
+
+    await client.query(`BEGIN`);
+
+    await clearTrash(accountId, client);
+
+    await client.query(`COMMIT`);
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+
+    throw error;
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
 }
 
 async function trashFolderTransaction(
@@ -98,4 +118,28 @@ export async function restoreFolder(accountId: string, folderId: string) {
 
 export async function deleteFolder(accountId: string, folderId: string) {
   await trashFolderTransaction(accountId, folderId, deleteFolderItem);
+}
+
+export async function cleanupExpiredTrash() {
+  let client;
+
+  try {
+    client = await pool.connect();
+
+    await client.query(`BEGIN`);
+
+    await deleteExpiredTrashFiles(client);
+
+    await client.query(`COMMIT`);
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+
+    throw error;
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
 }

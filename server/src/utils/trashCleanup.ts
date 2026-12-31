@@ -1,10 +1,10 @@
-import { deleteExpiredTrashFiles } from "../repositories/trash.repository.js";
+import { cleanupExpiredTrash } from "../services/trash.service.js";
 
 export function startTrashCleanup() {
   setInterval(
     async () => {
       try {
-        await deleteExpiredTrashFiles();
+        await cleanupExpiredTrash();
       } catch (error) {
         console.error(error);
       }

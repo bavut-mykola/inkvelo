@@ -34,10 +34,20 @@ export async function restoreFileItem(accountId: string, fileId: string) {
   const result = await pool.query(
     `
       UPDATE files
-      SET deleted_at = NULL
-      WHERE account_id = $1
-      AND id = $2
-      AND deleted_at IS NOT NULL
+      SET deleted_at = NULL,
+        folder_id = CASE
+          WHEN EXISTS (
+            SELECT 1 FROM folders
+            WHERE account_id = $1
+            AND folders.id = files.folder_id
+            AND deleted_at IS NOT NULL
+          ) THEN NULL
+          ELSE files.folder_id
+        END
+          WHERE account_id = $1
+          AND id = $2
+          AND deleted_at IS NOT NULL
+      
     `,
     [accountId, fileId],
   );
@@ -59,8 +69,8 @@ export async function deleteFileItem(accountId: string, fileId: string) {
   return result.rowCount;
 }
 
-export async function clearTrash(accountId: string) {
-  await pool.query(
+export async function clearTrash(accountId: string, client: PoolClient) {
+  await client.query(
     `
       DELETE FROM files
       WHERE account_id = $1
@@ -68,13 +78,30 @@ export async function clearTrash(accountId: string) {
     `,
     [accountId],
   );
+
+  await client.query(
+    `
+      DELETE FROM folders
+      WHERE account_id = $1
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId],
+  );
 }
 
-// permanently deleting files from trash after 30 days
-export async function deleteExpiredTrashFiles() {
-  await pool.query(
+// permanently deleting files and folders from trash after 30 days
+export async function deleteExpiredTrashFiles(client: PoolClient) {
+  await client.query(
     `
       DELETE FROM files
+      WHERE deleted_at IS NOT NULL
+      AND NOW() - deleted_at >= INTERVAL '30 days'
+    `,
+  );
+
+  await client.query(
+    `
+      DELETE FROM folders
       WHERE deleted_at IS NOT NULL
       AND NOW() - deleted_at >= INTERVAL '30 days'
     `,
