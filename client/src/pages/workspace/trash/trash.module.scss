@@ -9,6 +9,26 @@ section p.emptyDescription {
 
 .trashToolbar {
   flex-wrap: wrap;
+
+  input {
+    flex: 1 1 200px;
+  }
+}
+
+.trashActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.restoreAllButton {
+  --color-button-background: var(--color-surface);
+  --color-button-text: var(--color-text-primary);
+  --color-button-border: var(--color-border);
+  --color-button-hover: var(--color-selected);
+  --filter-button-icon: none;
 }
 
 .emptyTrashButton {

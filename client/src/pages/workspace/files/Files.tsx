@@ -50,6 +50,11 @@ type RenamingFileData = {
   type: "file" | "folder";
 };
 
+type FileToTrashData = {
+  id: string;
+  type: "file" | "folder";
+};
+
 function Files() {
   const [error, setError] = useState<string>("");
 
@@ -109,8 +114,10 @@ function Files() {
   ];
 
   const [contextMenu, setContextMenu] = useState<null | ContextMenuData>(null);
-  const [fileToTrash, setFileToTrash] = useState<string | null>(null);
-  const [trashedFileId, setTrashedFileId] = useState<string | null>(null);
+  const [fileToTrash, setFileToTrash] = useState<FileToTrashData | null>(null);
+  const [trashedFileId, setTrashedFileId] = useState<FileToTrashData | null>(
+    null,
+  );
 
   useEffect(() => {
     if (trashedFileId === null) return;
@@ -192,14 +199,23 @@ function Files() {
       throw new Error("No file selected for renaming");
     }
 
-    const req = await fetch(`/api/workspace/files/rename`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
+    const req = await fetch(
+      renamingFile.type === "file"
+        ? `/api/workspace/files/rename`
+        : `/api/workspace/folders/rename`,
+      {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(
+          renamingFile.type === "file"
+            ? { fileId: renamingFile.id, name }
+            : { folderId: renamingFile.id, name },
+        ),
       },
-      body: JSON.stringify({ fileId: renamingFile.id, name }),
-    });
+    );
 
     if (!req.ok) {
       if (req.status === 409) {
@@ -209,13 +225,17 @@ function Files() {
       throw new Error("Failed to rename file");
     }
 
-    const [updatedFile] = await req.json();
+    const [updatedItem] = await req.json();
 
-    if (updatedFile?.id !== renamingFile.id) {
+    if (updatedItem?.id !== renamingFile.id) {
       throw new Error("Failed to rename file");
     }
 
-    updateFile(updatedFile);
+    if (renamingFile.type === "file") {
+      updateFile(updatedItem);
+    } else {
+      updateFolder(updatedItem);
+    }
   }
 
   function closeSort(e: MouseEvent) {
@@ -277,18 +297,28 @@ function Files() {
   const [isGrid, setIsGrid] = useState<boolean>(true);
 
   const folders = useFoldersStore((state) => state.folders);
+  const updateFolder = useFoldersStore((state) => state.updateFolder);
+  const addFolder = useFoldersStore((state) => state.addFolder);
+  const removeFolder = useFoldersStore((state) => state.removeFolder);
 
-  async function duplicate(fileId: string) {
+  async function duplicate(itemId: string, type: "file" | "folder") {
     setError("");
     try {
-      const req = await fetch(`/api/workspace/files/duplicate`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
+      const req = await fetch(
+        type === "file"
+          ? `/api/workspace/files/duplicate`
+          : `/api/workspace/folders/duplicate`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(
+            type === "file" ? { fileId: itemId } : { folderId: itemId },
+          ),
         },
-        body: JSON.stringify({ fileId: fileId }),
-      });
+      );
 
       if (!req.ok) {
         throw new Error("failed to duplicate file");
@@ -296,23 +326,36 @@ function Files() {
 
       const duplicateResult = await req.json();
 
-      setFiles([...files, duplicateResult]);
+      if (type === "file") {
+        setFiles([...files, duplicateResult]);
+      } else {
+        addFolder(duplicateResult);
+      }
     } catch (error) {
       setError("failed to duplicate file");
     }
   }
 
-  async function moveToTrash(fileId: string) {
+  async function moveToTrash(fileId: FileToTrashData) {
     setError("");
     try {
-      const res = await fetch(`/api/workspace/trash/${fileId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      const res = await fetch(
+        fileId.type === "file"
+          ? `/api/workspace/trash/${fileId.id}`
+          : `/api/workspace/trash/folders/${fileId.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
 
       if (!res.ok) {
         setError("Failed to move file to trash");
         throw new Error("Failed to move file to trash");
+      }
+
+      if (fileId.type === "folder") {
+        removeFolder(fileId.id);
       }
 
       getFiles();
@@ -332,11 +375,12 @@ function Files() {
     >
       {error && <div style={{ color: "var(--color-danger)" }}>{error}</div>}
       {trashedFileId !== null && (
-        <div key={trashedFileId}>
+        <div key={trashedFileId.id}>
           <img src={checkIcon} alt="" />
           <div>
-            <strong>File moved to trash</strong>
-            You can restore it within 30 days.
+            {trashedFileId.type === "file"
+              ? "File moved to trash"
+              : "Folder moved to trash"}
           </div>
         </div>
       )}
@@ -611,14 +655,18 @@ function Files() {
                   {
                     label: "Duplicate",
                     icon: copyIcon,
-                    onClick: () => duplicate(contextMenu.itemId),
+                    onClick: () =>
+                      duplicate(contextMenu.itemId, contextMenu.type),
                   },
                   {
                     label: "Move to trash",
                     icon: trashIcon,
                     onClick: () => {
                       closeContextMenu();
-                      setFileToTrash(contextMenu.itemId);
+                      setFileToTrash({
+                        id: contextMenu.itemId,
+                        type: contextMenu.type,
+                      });
                     },
                     danger: true,
                     divider: true,
@@ -631,12 +679,21 @@ function Files() {
                     icon: pencilIcon,
                     onClick: openRenameModal,
                   },
-                  { label: "Duplicate", icon: copyIcon, onClick: () => {} },
+                  {
+                    label: "Duplicate",
+                    icon: copyIcon,
+                    onClick: () =>
+                      duplicate(contextMenu.itemId, contextMenu.type),
+                  },
                   {
                     label: "Move to trash",
                     icon: trashIcon,
                     onClick: () => {
-                      () => {};
+                      closeContextMenu();
+                      setFileToTrash({
+                        id: contextMenu.itemId,
+                        type: contextMenu.type,
+                      });
                     },
                     danger: true,
                     divider: true,

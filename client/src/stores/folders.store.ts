@@ -13,6 +13,8 @@ export type FolderData = {
 type FoldersStore = {
   folders: FolderData[];
   addFolder: (folder: FolderData) => void;
+  updateFolder: (folder: FolderData) => void;
+  removeFolder: (folderId: string) => void;
   setFolders: (folders: FolderData[]) => void;
 };
 
@@ -22,5 +24,16 @@ export const useFoldersStore = create<FoldersStore>((set) => ({
     set((state) => ({
       folders: [...state.folders, folder],
     })),
+  updateFolder: (folder) =>
+    set((state) => ({
+      folders: state.folders.map((item) =>
+        item.id === folder.id ? folder : item,
+      ),
+    })),
+  removeFolder: (folderId) => {
+    set((state) => ({
+      folders: state.folders.filter((item) => item.id !== folderId),
+    }));
+  },
   setFolders: (folders) => set({ folders }),
 }));

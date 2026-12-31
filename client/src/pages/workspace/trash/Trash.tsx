@@ -1,4 +1,8 @@
 import type { FileData } from "../files/Files";
+import {
+  useFoldersStore,
+  type FolderData,
+} from "../../../stores/folders.store";
 import { useState, useEffect } from "react";
 import { animateButton } from "../../../utils/buttonAnimation";
 import styles from "./trash.module.scss";
@@ -11,6 +15,8 @@ import listIcon from "../../../assets/icons/list-icon.svg";
 import rotateCvvIcon from "../../../assets/icons/rotate-ccw-icon.svg";
 import trashIcon from "../../../assets/icons/trash-icon.svg";
 import emptyTrashIcon from "../../../assets/icons/empty-trash.svg";
+import folderIcon from "../../../assets/icons/folder-icon-folders.svg";
+import moreIcon from "../../../assets/icons/more-icon.svg";
 
 import FileContextMenu from "../../../components/context/fileContetx/FileContextMenu";
 import MoveToTrashModal from "../../../components/modal/MoveToTrashModal";
@@ -18,15 +24,21 @@ import MoveToTrashModal from "../../../components/modal/MoveToTrashModal";
 const sortOptions = ["Recently deleted", "Oldest deleted"] as const;
 
 type ContextMenuData = {
-  fileId: string;
+  itemId: string;
+  type: "file" | "folder";
   x: number;
   y: number;
 };
 
 type FileNotice = {
-  fileId: string;
+  itemId: string;
   title: string;
   description: string;
+};
+
+type ItemToDelete = {
+  id: string;
+  type: "file" | "folder";
 };
 
 function Trash() {
@@ -36,10 +48,11 @@ function Trash() {
     useState<(typeof sortOptions)[number]>("Recently deleted");
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [files, setFiles] = useState<FileData[]>([]);
+  const [folders, setFolders] = useState<FolderData[]>([]);
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [notice, setNotice] = useState<FileNotice | null>(null);
-  const [fileToDelete, setFileToDelete] = useState<string | null>(null);
+  const [fileToDelete, setFileToDelete] = useState<ItemToDelete | null>(null);
   const [isEmptyTrashModalOpen, setIsEmptyTrashModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -62,7 +75,14 @@ function Trash() {
 
   const [contextMenu, setContextMenu] = useState<null | ContextMenuData>(null);
 
-  function openContextMenu(e: React.MouseEvent, fileId: string, index: number) {
+  const addFolder = useFoldersStore((state) => state.addFolder);
+
+  function openContextMenu(
+    e: React.MouseEvent,
+    fileId: string,
+    type: "file" | "folder",
+    index: number,
+  ) {
     e.preventDefault();
 
     let x = e.clientX;
@@ -76,7 +96,7 @@ function Trash() {
       y = e.clientY - 220;
     }
 
-    setContextMenu({ fileId: fileId, x: x, y: y });
+    setContextMenu({ itemId: fileId, type: type, x: x, y: y });
   }
 
   function closeContextMenu() {
@@ -107,6 +127,16 @@ function Trash() {
       }
 
       const result = await req.json();
+      const foldersReq = await fetch("/api/workspace/trash/folders", {
+        credentials: "include",
+      });
+
+      if (!foldersReq.ok) {
+        setError("Failed to load folders");
+        return;
+      }
+
+      setFolders(await foldersReq.json());
       setFiles(result);
     } catch (error) {
       setError("Failed to load files");
@@ -122,21 +152,32 @@ function Trash() {
   if (isLoading) return null;
   if (error) return <p role="alert">{error}</p>;
 
-  async function restoreFile(fileId: string) {
+  async function restoreFile(itemId: string, type: "file" | "folder") {
     try {
-      const res = await fetch(`/api/workspace/trash/${fileId}`, {
-        method: "POST",
-        credentials: "include",
-      });
+      const res = await fetch(
+        type === "file"
+          ? `/api/workspace/trash/${itemId}`
+          : `/api/workspace/trash/folders/${itemId}`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
 
       if (!res.ok) {
         throw new Error("failed to restore file");
       }
 
+      const folder = folders.find((f) => f.id === itemId);
+
+      if (folder && type === "folder") {
+        addFolder({ ...folder, deleted_at: null });
+      }
+
       closeContextMenu();
       setNotice({
-        fileId,
-        title: "File restored",
+        itemId,
+        title: type === "file" ? "File restored" : "Folder restored",
         description: "You can find it in All Files.",
       });
       getFiles();
@@ -149,7 +190,7 @@ function Trash() {
   const fileNotice = (
     <div className={fileStyles.trashNotice} role="status">
       {notice !== null && (
-        <div key={notice.fileId}>
+        <div key={notice.itemId}>
           <img src={checkIcon} alt="" />
           <div>
             <strong>{notice.title}</strong>
@@ -160,15 +201,20 @@ function Trash() {
     </div>
   );
 
-  async function deletePemamently(fileId: string) {
+  async function deletePemamently(item: ItemToDelete) {
     if (isDeleting) return;
     setIsDeleting(true);
 
     try {
-      const res = await fetch(`/api/workspace/trash/${fileId}/permanent`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      const res = await fetch(
+        item.type === "file"
+          ? `/api/workspace/trash/${item.id}/permanent`
+          : `/api/workspace/trash/folders/${item.id}/permanent`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
 
       if (!res.ok) {
         throw new Error("Failed to delete file from trash");
@@ -176,9 +222,15 @@ function Trash() {
 
       setFileToDelete(null);
       setNotice({
-        fileId,
-        title: "File permanently deleted",
-        description: "This file can no longer be restored.",
+        itemId: item.id,
+        title:
+          item.type === "file"
+            ? "File permanently deleted"
+            : "Folder permanently deleted",
+        description:
+          item.type === "file"
+            ? "This file can no longer be restored."
+            : "This folder can no longer be restored",
       });
       getFiles();
     } catch (error) {
@@ -212,7 +264,7 @@ function Trash() {
     }
   }
 
-  return files.length === 0 ? (
+  return files.length === 0 && folders.length === 0 ? (
     <section
       className={workspaceStyles.content}
       data-view="trash"
@@ -240,16 +292,26 @@ function Trash() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button
-          type="button"
-          className={`${fileStyles.newFileButton} ${styles.emptyTrashButton}`}
-          onClick={(e) => {
-            animateButton(e, fileStyles.active);
-            setIsEmptyTrashModalOpen(true);
-          }}
-        >
-          Empty trash
-        </button>
+        <div className={styles.trashActions}>
+          <button
+            type="button"
+            className={`${fileStyles.newFileButton} ${styles.restoreAllButton}`}
+            onClick={(e) => animateButton(e, fileStyles.active)}
+          >
+            <img src={rotateCvvIcon} alt="" />
+            Restore all
+          </button>
+          <button
+            type="button"
+            className={`${fileStyles.newFileButton} ${styles.emptyTrashButton}`}
+            onClick={(e) => {
+              animateButton(e, fileStyles.active);
+              setIsEmptyTrashModalOpen(true);
+            }}
+          >
+            Empty trash
+          </button>
+        </div>
       </div>
 
       <div className={`${fileStyles.filesHeader} ${styles.trashHeader}`}>
@@ -325,6 +387,50 @@ function Trash() {
         </div>
       </div>
 
+      {folders.length > 0 && (
+        <section className={fileStyles.foldersSection}>
+          <h2>Folders</h2>
+          <div className={fileStyles.foldersGrid}>
+            {folders.map((folder, index) => {
+              const fileCount = files.filter(
+                (file) => file.folder_id === folder.id,
+              ).length;
+
+              return (
+                <article
+                  key={folder.id}
+                  className={fileStyles.folderCard}
+                  onContextMenu={(e) => {
+                    e.stopPropagation();
+                    openContextMenu(e, folder.id, "folder", index);
+                  }}
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    openContextMenu(e, folder.id, "folder", index);
+                  }}
+                >
+                  <div className={fileStyles.folderHeader}>
+                    <img src={folderIcon} alt="" />
+                    <img
+                      src={moreIcon}
+                      alt=""
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openContextMenu(e, folder.id, "folder", index);
+                      }}
+                    />
+                  </div>
+                  <h3>{folder.name}</h3>
+                  <p>
+                    {fileCount} {fileCount === 1 ? "file" : "files"}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className={fileStyles.designFilesSection}>
         <h2>Design files</h2>
         {visibleFiles.length === 0 ? (
@@ -349,10 +455,10 @@ function Trash() {
                   key={file.id}
                   className={fileStyles.fileCard}
                   onContextMenu={(e) => {
-                    openContextMenu(e, file.id, index);
+                    openContextMenu(e, file.id, "file", index);
                   }}
                   onDoubleClick={(e) => {
-                    openContextMenu(e, file.id, index);
+                    openContextMenu(e, file.id, "file", index);
                   }}
                 >
                   <div className={fileStyles.filePreview} />
@@ -367,7 +473,7 @@ function Trash() {
                       aria-label={`Options for ${file.name}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        openContextMenu(e, file.id, index);
+                        openContextMenu(e, file.id, "file", index);
                       }}
                     >
                       •••
@@ -379,10 +485,10 @@ function Trash() {
                   key={file.id}
                   className={fileStyles.fileListRow}
                   onContextMenu={(e) => {
-                    openContextMenu(e, file.id, index);
+                    openContextMenu(e, file.id, "file", index);
                   }}
                   onDoubleClick={(e) => {
-                    openContextMenu(e, file.id, index);
+                    openContextMenu(e, file.id, "file", index);
                   }}
                 >
                   <div className={fileStyles.fileListPreview} />
@@ -395,7 +501,7 @@ function Trash() {
                     aria-label={`Options for ${file.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      openContextMenu(e, file.id, index);
+                      openContextMenu(e, file.id, "file", index);
                     }}
                   >
                     •••
@@ -413,13 +519,16 @@ function Trash() {
           items={[
             {
               label: "Restore",
-              onClick: () => restoreFile(contextMenu.fileId),
+              onClick: () => restoreFile(contextMenu.itemId, contextMenu.type),
               icon: rotateCvvIcon,
             },
             {
               label: "Delete forever",
               onClick: () => {
-                setFileToDelete(contextMenu.fileId);
+                setFileToDelete({
+                  id: contextMenu.itemId,
+                  type: contextMenu.type,
+                });
                 closeContextMenu();
               },
               danger: true,
