@@ -112,3 +112,63 @@ export async function moveFolderToTrash(
 
   return folderResult.rowCount;
 }
+
+export async function getTrashFolders(accountId: string) {
+  const result = await pool.query(
+    `
+      SELECT * FROM folders
+      WHERE account_id = $1
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId],
+  );
+
+  return result.rows;
+}
+
+export async function restoreFolderItem(
+  accountId: string,
+  folderId: string,
+  client: PoolClient,
+) {
+  const deletedDateResult = await client.query(
+    `
+      SELECT deleted_at::text FROM folders
+      WHERE account_id = $1
+      AND id = $2
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId, folderId],
+  );
+
+  if (deletedDateResult.rows.length === 0) {
+    return 0;
+  }
+
+  const deletedDate = deletedDateResult.rows[0].deleted_at;
+
+  await client.query(
+    `
+        UPDATE files
+        SET deleted_at = NULL
+        WHERE deleted_at = $1
+        AND account_id = $2
+        AND folder_id = $3
+        AND deleted_at IS NOT NULL
+    `,
+    [deletedDate, accountId, folderId],
+  );
+
+  const restoredFolder = await client.query(
+    `
+      UPDATE folders
+      SET deleted_at = NULL
+      WHERE account_id = $1
+      AND id = $2
+      AND deleted_at IS NOT NULL
+    `,
+    [accountId, folderId],
+  );
+
+  return restoredFolder.rowCount;
+}

@@ -4,12 +4,15 @@ import {
   deleteFile,
   emptyTrash,
   getRemovedFiles,
+  getRemovedFolders,
   removeFile,
   removeFolder,
   restoreFile,
+  restoreFolder,
 } from "../services/trash.service.js";
 import { fileIdSchema, folderIdSchema } from "../schemas/trash.schema.js";
 import { AppError } from "../utils/AppError.js";
+import { validateSession } from "../services/session.service.js";
 
 function fileIdResult(req: Request) {
   const fileId = fileIdSchema.safeParse(req.params);
@@ -83,6 +86,24 @@ export async function handleRemoveFolder(req: Request, res: Response) {
   const folderId = folderIdResult(req);
 
   await removeFolder(result.accountId, folderId.data.folderId);
+
+  return res.status(204).end();
+}
+
+export async function handleGetRemovedFolders(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const foldersResult = await getRemovedFolders(result.accountId);
+
+  return res.status(200).json(foldersResult);
+}
+
+export async function handleRestoreFolder(req: Request, res: Response) {
+  const result = validateAccountAndSessionId(req);
+
+  const folderId = folderIdResult(req);
+
+  await restoreFolder(result.accountId, folderId.data.folderId);
 
   return res.status(204).end();
 }

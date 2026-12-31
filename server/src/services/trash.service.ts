@@ -3,9 +3,11 @@ import {
   clearTrash,
   deleteFileItem,
   getTrashFiles,
+  getTrashFolders,
   moveFolderToTrash,
   moveToTrash,
   restoreFileItem,
+  restoreFolderItem,
 } from "../repositories/trash.repository.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -53,6 +55,39 @@ export async function removeFolder(accountId: string, folderId: string) {
     await client.query(`BEGIN`);
 
     const result = await moveFolderToTrash(accountId, folderId, client);
+
+    if (result === 0) {
+      throw new AppError("folder not found", 404);
+    }
+
+    await client.query(`COMMIT`);
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+
+    throw error;
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
+}
+
+export async function getRemovedFolders(accountId: string) {
+  const result = await getTrashFolders(accountId);
+
+  return result;
+}
+
+export async function restoreFolder(accountId: string, folderId: string) {
+  let client;
+  try {
+    client = await pool.connect();
+
+    await client.query(`BEGIN`);
+
+    const result = await restoreFolderItem(accountId, folderId, client);
 
     if (result === 0) {
       throw new AppError("folder not found", 404);
